@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>知拾 · 收藏的东西会在你写东西时回来</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#f7f5f2;--card:#fff;--ink:#1a1917;--ink2:#5f5a54;--ink3:#9c968f;
+  --line:#e9e5df;--line2:#f2efea;--accent:#bf4f2c;--accent-l:#fbeee8;
+  --ok:#2f6f4f;--ok-l:#eef7f2;--r:14px;
+  --sh:0 1px 2px rgba(26,25,23,.04),0 6px 20px rgba(26,25,23,.05);
+}
+html,body{height:100%}
+body{font:14.5px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);
+  padding:8px 15px;border-radius:10px;transition:.16s}
+button:hover{border-color:#cdc7bf}
+button:active{transform:translateY(.5px)}
+button.solid{background:var(--ink);border-color:var(--ink);color:#fff}
+button.solid:hover{background:#000}
+button.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+button.accent:hover{background:#a84425}
+button.ghost{background:transparent;border-color:transparent;color:var(--ink2)}
+button.ghost:hover{background:var(--line2);color:var(--ink)}
+button.sm{padding:4px 11px;font-size:12.5px;border-radius:8px}
+button.tiny{padding:2px 9px;font-size:12px;border-radius:99px}
+input,textarea{font:inherit;color:var(--ink);width:100%;padding:10px 13px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;outline:none;transition:.15s}
+input:focus,textarea:focus{border-color:#b9b2a8;box-shadow:0 0 0 3.5px rgba(191,79,44,.07)}
+textarea{resize:vertical;line-height:1.75}
+::placeholder{color:#b3aca3}
+
+/* ---------- shell ---------- */
+.app{display:flex;min-height:100vh}
+.side{width:214px;flex:0 0 214px;background:#fff;border-right:1px solid var(--line);
+  position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;padding:20px 13px 16px;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 9px 22px}
+.brand .mk{width:27px;height:27px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;
+  font-size:14px;font-weight:600;letter-spacing:.5px}
+.brand b{font-size:15.5px;letter-spacing:.6px;font-weight:600}
+.brand em{font-style:normal;font-size:11px;color:var(--ink3);display:block;margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:11px;padding:9px 12px;border:0;background:none;
+  border-radius:10px;color:var(--ink2);text-align:left;width:100%}
+.nav button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;flex:0 0 17px}
+.nav button:hover{background:var(--line2);color:var(--ink)}
+.nav button.on{background:var(--ink);color:#fff}
+.nav button i{margin-left:auto;font-style:normal;font-size:11px;padding:0 7px;border-radius:99px;
+  background:var(--line2);color:var(--ink3);line-height:18px}
+.nav button.on i{background:rgba(255,255,255,.17);color:#fff}
+.side-foot{margin-top:auto;padding:14px 11px 4px;border-top:1px solid var(--line);color:var(--ink3);font-size:11.5px;line-height:1.7}
+.side-foot b{color:var(--ink2);font-weight:500}
+
+.main{flex:1;margin-left:214px;padding:34px 40px 90px;max-width:1200px}
+.view{display:none;animation:fade .26s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.head{margin-bottom:24px}
+.head h1{font-size:23px;letter-spacing:-.4px;font-weight:600}
+.head p{color:var(--ink2);margin-top:5px;max-width:660px;font-size:13.5px}
+
+/* ---------- clip ---------- */
+.clip{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.clip:has(#prev[hidden]){grid-template-columns:1fr}
+.clip:has(#prev[hidden]) .box{max-width:760px}
+@media(max-width:1080px){.clip{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--sh)}
+.lbl{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink2);
+  margin:0 0 8px;letter-spacing:.2px}
+.lbl .n{width:17px;height:17px;border-radius:5px;background:var(--line2);color:var(--ink3);
+  display:grid;place-items:center;font-size:10.5px;font-weight:600}
+.lbl .tip{font-weight:400;color:var(--ink3);letter-spacing:0}
+#clipIn{min-height:150px;border:1px dashed var(--line);background:#fcfbf9}
+#clipIn:focus{border-style:solid;background:#fff}
+.drop{margin-top:12px;border:1px dashed var(--line);border-radius:11px;padding:12px;background:#fcfbf9;
+  display:flex;flex-wrap:wrap;gap:9px;align-items:center;min-height:60px;transition:.16s}
+.drop.over{border-color:var(--accent);background:var(--accent-l)}
+.drop .ph{color:var(--ink3);font-size:12.5px;display:flex;align-items:center;gap:7px}
+.thumb{width:64px;height:64px;border-radius:9px;overflow:hidden;position:relative;border:1px solid var(--line);background:#fff}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb b{position:absolute;top:2px;right:2px;width:17px;height:17px;border-radius:99px;background:rgba(26,25,23,.72);
+  color:#fff;font-size:11px;line-height:17px;text-align:center;cursor:pointer;font-weight:400}
+.cmt{margin-top:14px;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.cmt summary{padding:11px 14px;cursor:pointer;font-size:12.5px;color:var(--ink2);background:#fcfbf9;list-style:none;display:flex;align-items:center;gap:8px}
+.cmt summary::-webkit-details-marker{display:none}
+.cmt summary:hover{color:var(--ink)}
+.cmt summary .k{font-size:11px;color:var(--ink3);margin-left:auto}
+.cmt textarea{border:0;border-radius:0;border-top:1px solid var(--line);min-height:96px;font-size:13px}
+.actions{display:flex;gap:9px;margin-top:16px;align-items:center}
+.actions .sub{font-size:12px;color:var(--ink3);margin-left:auto}
+.hint{font-size:12px;color:var(--ink3);margin-top:11px;line-height:1.65}
+
+/* preview card */
+.prev{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.prev .pv-cover{width:100%;height:168px;object-fit:cover;display:block;background:#f2efe9}
+.prev .pv-bd{padding:19px 21px 21px}
+.pv-title{font-size:16.5px;font-weight:600;line-height:1.5;border:0;padding:0;background:none;margin-bottom:9px}
+.pv-title:focus{box-shadow:none;border-bottom:1px solid var(--accent)}
+.pv-src{font-size:11.5px;color:var(--ink3);display:flex;gap:7px;align-items:center;margin-bottom:13px}
+.pv-src .dot{width:3px;height:3px;border-radius:99px;background:var(--ink3)}
+.pv-sum{font-size:13.5px;color:var(--ink2);border:0;background:#fcfbf9;padding:10px 12px;border-radius:9px;border:1px solid var(--line2)}
+.pv-sum:focus{background:#fff}
+.rows{margin-top:15px}
+.rows h4{font-size:11.5px;color:var(--ink3);font-weight:600;letter-spacing:.4px;margin:13px 0 6px;text-transform:uppercase}
+.li{display:flex;gap:7px;align-items:flex-start;background:#fcfbf9;border:1px solid var(--line2);border-radius:9px;padding:7px 10px;margin-bottom:6px}
+.li input{border:0;background:none;padding:0;font-size:13px}
+.li input:focus{box-shadow:none}
+.li b{color:var(--ink3);cursor:pointer;font-weight:400;line-height:1.6;padding:0 1px}
+.li b:hover{color:var(--accent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12px;background:var(--accent-l);color:var(--accent);border:1px solid #f2dbd0;
+  border-radius:99px;padding:2px 10px;white-space:nowrap}
+.tag.q{background:var(--line2);color:var(--ink2);border-color:var(--line);cursor:pointer}
+.tag.q.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tags input{border:0;background:none;width:78px;padding:2px 0;font-size:12px}
+.tags input:focus{box-shadow:none}
+.quote{border-left:2.5px solid var(--accent);padding:2px 0 2px 11px;margin:8px 0;font-size:12.5px;color:var(--ink2)}
+.quote b{display:block;color:var(--ink);font-weight:500;margin-bottom:2px;font-size:12.5px}
+
+/* library */
+.searchbar{display:flex;gap:10px;align-items:center;margin-bottom:15px}
+.searchbar .wrap{flex:1;position:relative}
+.searchbar input{padding-left:38px;background:#fff}
+.searchbar svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;
+  stroke:var(--ink3);fill:none;stroke-width:1.8}
+.cloud{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(286px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  cursor:pointer;transition:.18s;box-shadow:var(--sh);display:flex;flex-direction:column}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(26,25,23,.09);border-color:#ddd6cc}
+.card .cov{width:100%;height:132px;object-fit:cover;display:block;background:var(--line2)}
+.card .bd{padding:14px 16px 15px;flex:1;display:flex;flex-direction:column}
+.card .tt{font-size:14px;font-weight:600;line-height:1.5;margin-bottom:6px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .sm{font-size:12.5px;color:var(--ink2);line-height:1.65;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:11px}
+.card .ft{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .meta{font-size:11px;color:var(--ink3);margin-top:9px;display:flex;gap:6px;align-items:center}
+.mini-tag{font-size:11px;background:var(--line2);color:var(--ink3);border-radius:99px;padding:1px 8px}
+.empty{text-align:center;padding:70px 24px;border:1px dashed var(--line);border-radius:var(--r);background:#fcfbf9;color:var(--ink3)}
+.empty p{margin-bottom:14px;font-size:13.5px}
+
+/* write */
+.write{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+@media(max-width:1060px){.write{grid-template-columns:1fr}}
+.editor{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.etool{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.etool input{border:0;padding:0;font-size:15.5px;font-weight:600}
+.etool input:focus{box-shadow:none}
+.etool .wc{font-size:11.5px;color:var(--ink3);margin-left:auto;white-space:nowrap}
+.etool button{white-space:nowrap;flex:0 0 auto}
+#doc{min-height:54vh;border:0;border-radius:0;padding:20px 22px;font-size:15px;line-height:1.95;resize:none}
+#doc:focus{box-shadow:none}
+.aside{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);
+  position:sticky;top:26px;overflow:hidden}
+.ahead{padding:14px 17px 13px;border-bottom:1px solid var(--line)}
+.ahead b{font-size:12.5px;color:var(--ink2);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;min-height:19px}
+.keys span{font-size:11.5px;background:var(--accent-l);color:var(--accent);border-radius:99px;padding:1px 9px}
+.alist{padding:13px 14px;min-height:130px;display:flex;flex-direction:column;gap:11px}
+.sug{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fcfbf9;transition:.16s}
+.sug:hover{border-color:#dcd5ca;background:#fff}
+.sug .why{font-size:11px;color:var(--accent);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.sug .why i{width:4px;height:4px;border-radius:99px;background:var(--accent);font-style:normal}
+.sug b{display:block;font-size:13px;line-height:1.5;margin-bottom:4px;font-weight:600}
+.sug p{font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:9px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sug .acts{display:flex;gap:7px}
+.afoot{padding:10px 17px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3)}
+
+/* data */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:13px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 17px;box-shadow:var(--sh)}
+.kpi span{font-size:11.5px;color:var(--ink2);display:block;margin-bottom:6px}
+.kpi b{font-size:27px;letter-spacing:-1px;line-height:1.15;display:block;font-weight:600}
+.kpi small{font-size:11px;color:var(--ink3);display:block;margin-top:5px;line-height:1.5}
+.bars{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.bar{display:flex;align-items:center;gap:10px;font-size:12px}
+.bar .nm{width:66px;color:var(--ink2);flex:0 0 66px}
+.bar .tr{flex:1;height:8px;background:#f3efea;border-radius:99px;overflow:hidden}
+.bar .fl{height:100%;border-radius:99px;background:var(--ink);transition:width .5s ease}
+.bar .fl.a{background:var(--accent)}
+.bar .vl{width:52px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;flex:0 0 52px;font-size:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.tbl th{text-align:left;color:var(--ink3);font-weight:500;padding:7px 8px;border-bottom:1px solid var(--line);font-size:11.5px}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--line2);color:var(--ink2)}
+.tbl td:first-child{color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--line2);color:var(--ink2)}
+.pill.ins{background:var(--ok-l);color:var(--ok)}
+.pill.dis{background:#fbeeea;color:var(--accent)}
+
+/* drawer / modal */
+.scrim{position:fixed;inset:0;background:rgba(26,25,23,.3);z-index:50;display:flex;justify-content:flex-end;
+  backdrop-filter:blur(1.5px);animation:fade .18s}
+.scrim.center{justify-content:center;align-items:center}
+.sheet{background:#fff;width:min(560px,94vw);height:100%;overflow:auto;padding:26px 28px;animation:slide .24s ease}
+@keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.modal{background:#fff;width:min(540px,94vw);max-height:86vh;overflow:auto;border-radius:16px;padding:26px 28px}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:6px}
+.dt{font-size:18px;font-weight:600;border:0;padding:0;background:none;line-height:1.5}
+.dt:focus{box-shadow:none;border-bottom:1px solid var(--accent)}
+.dsrc{font-size:11.5px;color:var(--ink3);margin:6px 0 12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sheet h4{font-size:11.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin:19px 0 8px;font-weight:600}
+.sheet ul{padding-left:17px;font-size:13px;color:var(--ink2)}
+.sheet li{margin:5px 0;line-height:1.65}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.gal img{width:100%;border-radius:10px;display:block;border:1px solid var(--line);cursor:zoom-in}
+.linkbtn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);
+  background:var(--accent-l);border:1px solid #f2dbd0;border-radius:9px;padding:4px 11px;text-decoration:none}
+.linkbtn:hover{background:#f7e2d8}
+.rel{display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+.rel div{border-left:2px solid var(--line);padding-left:10px;color:var(--ink2);line-height:1.6}
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:10px 20px;border-radius:99px;font-size:13px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.22);
+  animation:fade .2s}
+.code{background:#fcfbf9;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2);white-space:pre;overflow:auto}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+@media(max-width:860px){
+  .side{position:static;width:auto;flex:none;height:auto;border-right:0;border-bottom:1px solid var(--line);
+    flex-direction:row;align-items:center;padding:10px 12px;gap:8px;overflow-x:auto}
+  .brand{padding:0 8px 0 2px}.brand em{display:none}
+  .nav{flex-direction:row}.nav button i{display:none}.nav button span.tx{display:none}
+  .side-foot{display:none}
+  .app{flex-direction:column}.main{margin-left:0;padding:20px 16px 70px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="mk">知</span>
+      <span><b>知拾</b><em>收藏会在写作时回来</em></span>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="clip" class="on">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1.55.83L12 17.2l-5.45 3.63A1 1 0 0 1 5 20V5.5Z"/></svg>
+        <span class="tx">剪藏</span>
+      </button>
+      <button data-view="lib">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="9" rx="1.5"/><path d="M13 17h8"/></svg>
+        <span class="tx">知识库</span><i id="navCount">0</i>
+      </button>
+      <button data-view="write">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="tx">写作</span>
+      </button>
+      <button data-view="data">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+        <span class="tx">数据</span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <p><b id="sfCount">0</b> 条卡片 · <b id="sfTag">0</b> 个标签</p>
+      <p style="margin-top:6px">数据只存在这台设备的浏览器里，不上传。</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 剪藏 -->
+    <section class="view on" id="v-clip">
+      <div class="head">
+        <h1>剪藏</h1>
+        <p>贴什么都行——链接、分享文案、一整篇正文。图片和评论另开两个口子，因为好东西常在那两处。</p>
+      </div>
+      <div class="clip">
+        <div class="box">
+          <label class="lbl"><span class="n">1</span>链接 / 正文 <span class="tip">粘进来会自动分辨</span></label>
+          <textarea id="clipIn" placeholder="贴链接，或整段分享文案（小红书那种【标题】😆 短码 😆 https://…），或直接把正文粘进来"></textarea>
+
+          <label class="lbl" style="margin-top:16px"><span class="n">2</span>图片 <span class="tip">拖进来、或者 Ctrl+V 粘图</span></label>
+          <div class="drop" id="drop">
+            <span class="ph">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>
+              拖图片到这里
+            </span>
+            <input type="file" id="filePick" accept="image/*" multiple hidden/>
+          </div>
+
+          <details class="cmt">
+            <summary>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.5-5A8 8 0 1 1 21 12Z"/></svg>
+              评论区 <span class="k">一行一条 · 有价值的会被挑出来</span>
+            </summary>
+            <textarea id="clipCmt" placeholder="把帖子下面有用的回复粘进来，一行一条。&#10;例：我也是同样问题，后来按 XX 做的，两周好了&#10;例：这个说法不对，官方文档写的是……"></textarea>
+          </details>
+
+          <div class="actions">
+            <button class="accent" id="btnMake">整理成卡片</button>
+            <button class="ghost" id="btnLinkOnly">只存链接</button>
+            <span class="sub" id="clipStat"></span>
+          </div>
+          <p class="hint" id="clipHint">同一链接重复剪藏会被拦下，不会产生重复卡片。</p>
+        </div>
+
+        <div class="prev" id="prev" hidden>
+          <img id="pvCover" class="pv-cover" hidden/>
+          <div class="pv-bd">
+            <input id="pvTitle" class="pv-title" placeholder="卡片标题"/>
+            <div class="pv-src" id="pvSrc"></div>
+            <textarea id="pvSum" class="pv-sum" rows="2" placeholder="摘要"></textarea>
+            <div class="rows">
+              <h4>观点</h4><div id="pvPoints"></div>
+              <h4>论据 / 数据</h4><div id="pvEvidence"></div>
+              <h4 id="pvCmtHead" hidden>评论里值得留的</h4><div id="pvComments"></div>
+              <h4>标签</h4><div class="tags" id="pvTags"></div>
+            </div>
+            <div class="row" style="margin-top:18px">
+              <button class="solid" id="btnSave">存进知识库</button>
+              <button class="ghost" id="btnDiscard">丢掉</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 知识库 -->
+    <section class="view" id="v-lib">
+      <div class="head">
+        <h1>知识库</h1>
+        <p>按标签筛、按词搜。点开任意一张，可以改标签，也能看到它和哪些卡是同一个话题。</p>
+      </div>
+      <div class="searchbar">
+        <div class="wrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" placeholder="搜标题、摘要、观点、评论、标签"/>
+        </div>
+        <button class="ghost sm" id="btnSeedTop">放示例</button>
+      </div>
+      <div class="cloud" id="cloud"></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="libEmpty" hidden>
+        <p>还没有卡片。去「剪藏」存第一条——贴一段你收藏过再也没打开的东西试试。</p>
+        <button class="solid" id="btnSeedEmpty">先放三张示例看看</button>
+      </div>
+    </section>
+
+    <!-- 写作 -->
+    <section class="view" id="v-write">
+      <div class="head">
+        <h1>写作</h1>
+        <p>左边写你的。右边只在你真的写到相关主题时才出声——不相关就闭嘴，这是这个产品最核心的一条克制。</p>
+      </div>
+      <div class="write">
+        <div class="editor">
+          <div class="etool">
+            <input id="docTitle" placeholder="文档标题"/>
+            <span class="wc" id="wc">0 字</span>
+            <button class="ghost sm" id="btnMd">导出 Markdown</button>
+          </div>
+          <textarea id="doc" placeholder="开始写…&#10;&#10;试一句：「很多学生的收藏夹里堆了几百条链接，但从来不会回去看」——看右边会不会有反应。"></textarea>
+        </div>
+        <aside class="aside">
+          <div class="ahead"><b>正在写</b><div class="keys" id="keys"></div></div>
+          <div class="alist" id="sugList"><p class="hint" style="padding:8px 2px">还没识别到主题词，多写两句。</p></div>
+          <div class="afoot" id="sugStat">近 24 小时唤起 0 次 · 采纳 0 次</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 数据 -->
+    <section class="view" id="v-data">
+      <div class="head">
+        <h1>数据</h1>
+        <p>这一页是给自己看的。判断标准不是唤起次数多，是采纳率低到不打扰、又不至于没人用。</p>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="box" style="margin-bottom:18px">
+        <div class="lbl" style="margin-bottom:14px">近 7 天</div>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="box">
+        <div class="lbl" style="margin-bottom:10px">唤起明细 <span class="tip" style="font-weight:400">最近 60 条</span></div>
+        <table class="tbl"><thead><tr><th>时间</th><th>事件</th><th>卡片</th></tr></thead><tbody id="evBody"></tbody></table>
+        <p class="hint" id="dataEmpty">还没有数据。去「写作」写几句，触发一次唤起。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 卡片详情 -->
+<div class="scrim" id="drawer" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <input id="drTitle" class="dt" placeholder="卡片标题"/>
+      <button class="ghost" id="drClose">关闭</button>
+    </div>
+    <div class="dsrc" id="drSrc"></div>
+    <div id="drLinkWrap"></div>
+    <div class="gal" id="drGal"></div>
+    <div class="tags" id="drTags" style="margin-top:10px"></div>
+    <h4>摘要</h4><p id="drSum" style="font-size:13.5px;color:var(--ink2);line-height:1.75"></p>
+    <h4>观点</h4><ul id="drPoints"></ul>
+    <h4>论据 / 数据</h4><ul id="drEvidence"></ul>
+    <div id="drCmtWrap" hidden><h4>评论里值得留的</h4><div id="drComments"></div></div>
+    <h4>相关卡片</h4><div class="rel" id="drRel"></div>
+    <div class="row" style="margin-top:22px">
+      <button class="solid" id="drSave">保存修改</button>
+      <button class="ghost" id="drDel" style="color:var(--accent)">删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="scrim center" id="modal" hidden>
+  <div class="modal">
+    <div class="sheet-head"><h2 style="font-size:18px;font-weight:600">设置</h2><button class="ghost" id="mdClose">关闭</button></div>
+    <h4>数据</h4>
+    <p class="hint" id="mdStore" style="margin-top:0"></p>
+    <div class="row" style="margin-top:10px">
+      <button class="sm" id="btnExport">导出 JSON</button>
+      <button class="sm" id="btnImport">导入</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden/>
+      <button class="sm" id="btnSeed">导入示例</button>
+      <button class="sm" id="btnClear" style="color:var(--accent)">清空</button>
+    </div>
+    <h4>关于</h4>
+    <p class="hint" style="margin-top:0">纯前端运行，卡片存在你浏览器里。图片会先压到长边 1100px 再存，所以贴十几张也不会撑爆。换设备不同步，用 JSON 导出搬。</p>
+    <h4>这一版做了什么</h4>
+    <pre class="code">剪藏   链接 / 分享文案 / 正文自动分辨
+       多图剪藏（压缩后存本地）
+       评论区单独收，按信息量挑 3 条
+结构   观点 / 论据 抽取，标签可改
+唤起   写作时按语义相关度推送，不相关不推
+       「插入引用」自动编文末参考文献
+数据   唤起 / 采纳 / 不相关 全埋点</pre>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ===== 知拾核心算法：清洗 / 分句 / n-gram / 抽取 / 唤起（纯函数） ===== */
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory();
+  else root.ZSCore=factory();
+})(typeof self!=='undefined'?self:this,function(){
+'use strict';
+const STOP=new Set(('的了和与及或是在有就都而及其这那这个那个我们你们他们它们一个一种一些可以不是没有不会不能因为所以但是然后如果虽然还是已经非常很多比较这样那样什么怎么为什么自己别人东西时候问题方法情况部分方面通过以及对于关于根据由于目前现在这种那种的话来说也就是只是不过其实真的确实当然可能应该需要必须一定有点一直起来下来出来上去过来过去知道觉得认为说着为以从向于把被让给跟同之则而且也还再又更最很太每各该此上下内外的地得着过每').split(''));
+const BAD_EDGE=new Set(('的了和与及或是在有就都而及其这那这个那个我你他她它们个种些'+'最更很太没不别要会能可以把被让给跟同从向对于以为之则也还再又非常每各某该此上下中内外的地得着过').split(''));
+const NUMRE=new RegExp('(\\d+(\\.\\d+)?\\s*(%|％|份|人|位|个|次|倍|万|元|天|小时|分钟|条|篇|门|年|月))'+'|([一二三四五六七八九十百千万两]+(成|分之[一二三四五六七八九十]+|份|人|位|个|倍|条|篇))');
+const VIEW=/(应该|需要|必须|核心|本质|关键在于|要解决|不是.{0,14}而是|意味着|说明|真正|根本不|问题不在|判断|取舍|我倾向|结论是)/;
+const EVID=/(数据显示|研究|调查|问卷|访谈|统计|其中|占比|平均|样本|发现|结果表明|根据.{0,8}报告)/;
+const METH=/(方法|步骤|流程|做法|通过|首先|其次|最后|路径|机制|策略)/;
+
+function cleanText(raw){
+  let t=String(raw||'').replace(/\r/g,'');
+  t=t.replace(/[ \t\u00a0]+/g,' ');
+  const lines=t.split('\n').map(s=>s.trim()).filter(Boolean);
+  const out=[];
+  for(let i=0;i<lines.length;i++){
+    let cur=lines[i];
+    while(cur.length<24&&!/[。！？；：!?;:”"]$/.test(cur)&&i+1<lines.length){cur+=lines[++i];}
+    out.push(cur);
+  }
+  let s=out.join('\n');
+  s=s.split('\n').filter(l=>{
+    if(l.length<=3)return false;
+    if(/^(广告|登录|注册|首页|上一篇|下一篇|相关阅读|推荐阅读|版权声明|免责声明|扫码|关注我们|分享到)/.test(l))return false;
+    if(/(点击|长按).{0,6}(查看|关注|下载|阅读原文)/.test(l))return false;
+    return true;
+  }).join('\n');
+  return s.trim();
+}
+function splitSentences(text){
+  return text.replace(/([。！？；!?;\n])/g,'$1\u0001').split('\u0001').map(s=>s.trim())
+    .filter(s=>s.length>=8&&s.length<=220);
+}
+function ngrams(input,max){
+  max=max||3;
+  const useDf=Array.isArray(input);
+  const docs=useDf?input:[input];
+  const freq=new Map(),df=new Map();
+  for(const doc of docs){
+    const s=String(doc).replace(/[^\u4e00-\u9fa5A-Za-z0-9%.]/g,' ').replace(/\s+/g,' ');
+    const seen=new Set();
+    for(const ch of s.split(' ').filter(Boolean)){
+      if(!/[\u4e00-\u9fa5]/.test(ch))continue;
+      for(let n=2;n<=max;n++){
+        for(let i=0;i+n<=ch.length;i++){
+          const g=ch.slice(i,i+n);
+          if(STOP.has(g))continue;
+          if([...g].every(c=>STOP.has(c)))continue;
+          if(BAD_EDGE.has(g[0])||BAD_EDGE.has(g[g.length-1]))continue;
+          freq.set(g,(freq.get(g)||0)+1);seen.add(g);
+        }
+      }
+    }
+    for(const g of seen)df.set(g,(df.get(g)||0)+1);
+  }
+  const arr=[...freq.entries()].map(([w,f])=>{
+    const d=df.get(w)||1;return {w,f,df:d,s:d*f*Math.pow(w.length,.5)};
+  });
+  arr.sort((a,b)=>b.s-a.s);
+  const kept=[];
+  for(const it of arr){
+    if(kept.some(k=>(k.w.includes(it.w)||it.w.includes(k.w))&&k.df===it.df))continue;
+    kept.push(it);if(kept.length>=12)break;
+  }
+  if(useDf){
+    const INNER=/[的了着过是在就都而及其这那那我你他她它们个种些不没别把被让给跟同从向于以为之则也还再又每各此已后前时里中外等将使对与和即便却但因故若如虽然所并且或及之者]/;
+    const clean=kept.filter(k=>!INNER.test(k.w));
+    const strong=clean.filter(k=>k.df>=2);
+    if(strong.length>=2)return strong.slice(0,12);
+    return clean.slice(0,12);
+  }
+  return kept;
+}
+function classify(s){
+  const hasNum=NUMRE.test(s);
+  if(EVID.test(s)&&(hasNum||/样本|数据|结果|调查|访谈/.test(s)))return 'evidence';
+  if(hasNum&&/\d+\s*(%|％)/.test(s))return 'evidence';
+  if(VIEW.test(s))return 'point';
+  if(METH.test(s))return 'method';
+  return 'other';
+}
+function scoreSentence(s,idx,total){
+  let sc=0;const pos=idx/Math.max(total,1);
+  if(pos<.35)sc+=1.2;else if(pos>.85)sc+=.2;
+  if(NUMRE.test(s))sc+=1.4;
+  if(VIEW.test(s))sc+=1.1;
+  if(EVID.test(s))sc+=1;
+  if(s.length>=20&&s.length<=95)sc+=.9;else if(s.length>140)sc-=.8;
+  if(/[“”「」"]/.test(s))sc+=.5;
+  if(/^(图|表|来源|编辑|作者|责编)/.test(s))sc-=2;
+  return sc;
+}
+function structure(rawText,title,url){
+  const text=cleanText(rawText);
+  const sents=splitSentences(text);
+  if(!sents.length)return null;
+  const scored=sents.map((s,i)=>({s,i,sc:scoreSentence(s,i,sents.length),t:classify(s)}));
+  const points=scored.filter(x=>x.t==='point').sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.s);
+  const evidence=scored.filter(x=>x.t==='evidence').sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.s);
+  const methods=scored.filter(x=>x.t==='method').sort((a,b)=>b.sc-a.sc).slice(0,2).map(x=>x.s);
+  const top=[...scored].sort((a,b)=>b.sc-a.sc);
+  const base=top.slice(0,2).sort((a,b)=>a.i-b.i).map(x=>x.s).join('');
+  const summary=base.length>110?base.slice(0,108)+'…':base;
+  const kw=ngrams(sents,3).slice(0,5).map(x=>x.w);
+  return {
+    title:(title||'').trim()||(sents[0]||'').slice(0,28),
+    url:url||'',summary,
+    points:points.length?points:top.slice(0,2).map(x=>x.s),
+    evidence:evidence.length?evidence:(methods.length?methods:[]),
+    tags:kw,keywords:kw,textLen:text.length,sentenceCount:sents.length
+  };
+}
+function suggest(docText,cards){
+  const t=String(docText||'').replace(/\s+/g,'');
+  if(t.length<12||!cards.length)return {keys:[],hits:[]};
+  const hits=[],keySet=new Map();
+  for(const c of cards){
+    const vocab=[...new Set([...(c.tags||[]),...(c.keywords||[])])].filter(w=>w&&w.length>=2);
+    if(vocab.length<3&&c.title)ngrams(c.title,2).slice(0,3).forEach(x=>vocab.push(x.w));
+    const matched=[...new Set(vocab)].filter(w=>
+      t.includes(w)||(w.length>2&&t.includes(w.slice(0,2))&&t.includes(w.slice(-2))));
+    if(!matched.length)continue;
+    let sc=0;
+    for(const w of matched)sc+=1+(w.length>=3?.4:0)+((c.title||'').includes(w)?.6:0);
+    sc=sc/Math.max(4,vocab.length*.6);
+    if(sc<.22)continue;
+    hits.push({card:c,score:sc,words:matched.slice(0,3)});
+    matched.forEach(w=>keySet.set(w,(keySet.get(w)||0)+1));
+  }
+  hits.sort((a,b)=>b.score-a.score);
+  return {keys:[...keySet.keys()].slice(0,5),hits:hits.slice(0,2)};
+}
+return {cleanText,splitSentences,ngrams,structure,suggest,classify,scoreSentence};
+});
+</script>
+
+<script>
+/* ===== 知拾 · 应用层 ===== */
+(function(){
+'use strict';
+const {cleanText,structure,suggest,ngrams}=window.ZSCore;
+const $=s=>document.querySelector(s);
+
+/* ---- 存储 ---- */
+const S=(function(){
+  try{const ls=window.localStorage;ls.setItem('__p__','1');ls.removeItem('__p__');return ls;}
+  catch(e){const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
+})();
+const KEY={cards:'zs2.cards',events:'zs2.events',doc:'zs2.doc',seen:'zs2.welcomed'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let CARDS=[],EVENTS=[];
+async function loadCards(){try{CARDS=JSON.parse(S.getItem(KEY.cards)||'[]');}catch(e){CARDS=[];}}
+async function saveCards(){
+  try{S.setItem(KEY.cards,JSON.stringify(CARDS));}
+  catch(e){
+    toast('本地存满了：删掉几张带大图的卡，或者导出备份后清空');
+    throw e;
+  }
+}
+function evAll(){try{return JSON.parse(S.getItem(KEY.events)||'[]');}catch(e){return [];}}
+function logEv(e){
+  const l=evAll();l.push(e);
+  if(l.length>800)l.splice(0,l.length-800);
+  try{S.setItem(KEY.events,JSON.stringify(l));}catch(err){}
+  EVENTS=l;
+}
+
+/* ---- 小工具 ---- */
+function toast(msg){
+  const el=$('#toast');el.textContent=msg;el.hidden=false;
+  clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2400);
+}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmt(ts){
+  const d=new Date(ts),p=n=>String(n).padStart(2,'0');
+  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return '';}}
+function pickUrl(text){
+  const s=String(text||'');
+  const m=s.match(/https?:\/\/[^\s"'<>，。、；：）】\]]+/i);
+  if(m)return m[0].replace(/[.,;:!?)\]]+$/,'');
+  const m2=s.match(/((?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s"'<>，。、；：）】\]]+)/i);
+  if(m2)return 'https://'+m2[1].replace(/[.,;:!?)\]]+$/,'');
+  return '';
+}
+function normUrl(u){
+  try{
+    const url=new URL(u);
+    const drop=/^(utm_|xsec_|share|spm|from|source|scene|sharer_|sharetime|clicktime|enterid|isappinstalled|appuid|apptime|author_share|wxshare|tt_from|timestamp|_t|_r|app_platform|ignore|share_from_user_hidden)/i;
+    [...url.searchParams.keys()].forEach(k=>{if(drop.test(k))url.searchParams.delete(k);});
+    url.hash='';return url.toString().replace(/\/$/,'');
+  }catch(e){return String(u||'');}
+}
+function pickTitle(text){
+  const s=String(text||'');
+  const m=s.match(/【([^】]{2,80})】/);
+  let t=m?m[1]:s.split(/https?:/i)[0].split(/[。！？!?\n]/)[0];
+  t=t.replace(/[【】]/g,'').split(/\s+[-–—|]\s+/)[0]
+    .replace(/\s*[-–—|]\s*(小红书|抖音|知乎|微博|B站|快手|哔哩哔哩).*$/i,'')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim();
+  return t.slice(0,26);
+}
+
+/* ---- 评论：挑信息量高的 ---- */
+const CMT_HIT=/(我也是|同样|后来|建议|亲测|实测|我用|试过|注意|千万别|踩坑|避雷|直接|其实|关键是|原因|因为|方法|步骤|查了|官方|医生说|老师|总结|补充|纠正|不对|更正)/;
+const CMT_JUNK=/^(哈哈|哈哈哈|笑死|蹲|马克|mark|顶|同问|求|赞|收藏了|感谢|谢谢|好的|太对了|\+1|111)/i;
+function rankComments(list){
+  return list
+    .map((t,i)=>{
+      let s=0;
+      if(t.length>=18&&t.length<=180)s+=2;
+      else if(t.length>180)s+=1;
+      if(CMT_HIT.test(t))s+=2.2;
+      if(/\d/.test(t))s+=1;
+      if(CMT_JUNK.test(t))s-=3;
+      if(/[？?]$/.test(t)&&t.length<12)s-=.5;
+      return {t,s,i};
+    })
+    .filter(o=>o.s>1)
+    .sort((a,b)=>b.s-a.s||a.i-b.i)
+    .slice(0,6)
+    .map(o=>o.t);
+}
+function splitComments(raw){
+  return String(raw||'').split(/\n+/).map(s=>s.replace(/^(回复|网友|评论)[:：]\s*/,'').trim())
+    .filter(s=>s.length>=6&&s.length<=400).slice(0,40);
+}
+
+/* ---- 图片压缩 ---- */
+function compress(file){
+  return new Promise(res=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const max=1100;
+        const k=Math.min(1,max/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');
+        c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+        const ctx=c.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        let q=.78,d=c.toDataURL('image/jpeg',q);
+        while(d.length>260000&&q>.42){q-=.1;d=c.toDataURL('image/jpeg',q);}
+        res(d);
+      };
+      img.onerror=()=>res(null);
+      img.src=fr.result;
+    };
+    fr.onerror=()=>res(null);
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ---- 状态 ---- */
+let IMGS=[];
+let pending=null;
+let editingTags=[];
+let filterTag=null;
+let drawerTags=[];
+let citeMap={};
+const exposed=new Set();
+
+/* ---- 渲染：标签编辑器 ---- */
+function drawTags(box,list,onChange){
+  box.innerHTML='';
+  list.forEach((t,i)=>{
+    const s=document.createElement('span');
+    s.className='tag';s.textContent=t+' ×';s.style.cursor='pointer';
+    s.onclick=()=>{list.splice(i,1);onChange();};
+    box.append(s);
+  });
+  const inp=document.createElement('input');
+  inp.placeholder='+ 标签';
+  inp.onkeydown=e=>{
+    if(e.key==='Enter'&&inp.value.trim()){
+      const v=inp.value.trim().replace(/^#/,'');
+      if(!list.includes(v))list.push(v);
+      inp.value='';onChange();
+    }
+  };
+  box.append(inp);
+}
+
+/* ---- 渲染：可编辑列表 ---- */
+function drawList(box,list,ph){
+  box.innerHTML='';
+  list.forEach((txt,i)=>{
+    const d=document.createElement('div');d.className='li';
+    const inp=document.createElement('input');inp.value=txt;
+    const x=document.createElement('b');x.textContent='×';
+    x.onclick=()=>{list.splice(i,1);drawList(box,list,ph);};
+    d.append(inp,x);box.append(d);
+  });
+  const add=document.createElement('button');
+  add.className='ghost sm';add.style.marginTop='2px';add.textContent='+ 加一条';
+  add.onclick=()=>{list.push('');drawList(box,list,ph);
+    const ins=box.querySelectorAll('input');ins[ins.length-1].focus();};
+  box.append(add);
+}
+
+/* ---- 剪藏 ---- */
+function drawImgs(){
+  const box=$('#drop');
+  [...box.querySelectorAll('.thumb')].forEach(e=>e.remove());
+  IMGS.forEach((src,i)=>{
+    const d=document.createElement('div');d.className='thumb';
+    const im=document.createElement('img');im.src=src;
+    const x=document.createElement('b');x.textContent='×';
+    x.onclick=e=>{e.stopPropagation();IMGS.splice(i,1);drawImgs();};
+    d.append(im,x);box.append(d);
+  });
+  const ph=box.querySelector('.ph');
+  if(ph)ph.style.display=IMGS.length?'none':'flex';
+}
+async function addFiles(files){
+  const list=[...files].filter(f=>/^image\//.test(f.type)).slice(0,6-IMGS.length);
+  if(!list.length)return;
+  for(const f of list){
+    const d=await compress(f);
+    if(d)IMGS.push(d);
+  }
+  drawImgs();
+  if(IMGS.length)toast('加了 '+IMGS.length+' 张图，会一起存进卡片');
+}
+
+function buildPreview(){
+  const raw=$('#clipIn').value.trim();
+  const cmtRaw=$('#clipCmt').value;
+  const comments=rankComments(splitComments(cmtRaw));
+  const url=normUrl(pickUrl(raw));
+  const textOnly=raw.replace(/https?:\/\/\S+/g,'').trim();
+  const titleGuess=pickTitle(raw);
+
+  if(textOnly.length<40&&!url&&!IMGS.length&&!comments.length){
+    toast('给的内容太少了：贴个链接，或者多粘几段正文');
+    return;
+  }
+
+  let built=null;
+  if(textOnly.length>=40)built=structure(textOnly,titleGuess,url);
+
+  const title=built?built.title:(titleGuess||hostOf(url)||'未命名卡片');
+  const summary=built?built.summary:
+    (comments.length?'只存了评论里值得留的部分，正文没抓进来。':'只存了链接和图片，正文没抓进来。点开可回原文。');
+
+  pending={
+    id:uid(),createdAt:Date.now(),
+    kind:built?'text':(url?'link':'note'),
+    title,url,site:url?hostOf(url):'手动粘贴',
+    summary,
+    points:built?built.points:[],
+    evidence:built?built.evidence:[],
+    comments,
+    tags:built?built.tags.slice():[],
+    keywords:built?built.keywords.slice():[],
+    images:IMGS.slice(0,6)
+  };
+
+  $('#prev').hidden=false;
+  $('#pvTitle').value=title;
+  $('#pvSum').value=summary;
+  const cover=$('#pvCover');
+  if(IMGS.length){cover.src=IMGS[0];cover.hidden=false;}else{cover.hidden=true;cover.removeAttribute('src');}
+  $('#pvSrc').innerHTML=
+    (url?'<span>'+esc(hostOf(url))+'</span><span class="dot"></span>':'')
+    +(built?'<span>'+built.sentenceCount+' 句 → '+built.points.length+' 观点 · '+built.evidence.length+' 论据</span>':'<span>没抓到正文</span>')
+    +(IMGS.length?'<span class="dot"></span><span>'+IMGS.length+' 图</span>':'')
+    +(comments.length?'<span class="dot"></span><span>'+comments.length+' 条评论</span>':'');
+
+  drawList($('#pvPoints'),pending.points,'观点');
+  drawList($('#pvEvidence'),pending.evidence,'论据');
+  $('#pvCmtHead').hidden=!comments.length;
+  $('#pvComments').innerHTML=comments.map(c=>'<div class="quote">'+esc(c)+'</div>').join('');
+  editingTags=pending.tags.slice();
+  drawTags($('#pvTags'),editingTags,()=>drawTags($('#pvTags'),editingTags,()=>{}));
+  $('#clipStat').textContent='';
+  if($('#prev').scrollIntoView)$('#prev').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function saveCard(){
+  if(!pending)return;
+  const card={
+    ...pending,
+    title:$('#pvTitle').value.trim()||'未命名',
+    summary:$('#pvSum').value.trim(),
+    points:[...$('#pvPoints').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean),
+    evidence:[...$('#pvEvidence').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean),
+    tags:editingTags.slice(0,8),
+    keywords:[...new Set([...(pending.keywords||[]),...editingTags])]
+  };
+  const dup=card.url&&CARDS.find(c=>c.url&&normUrl(c.url)===normUrl(card.url));
+  if(dup){toast('这条已经存过了：'+dup.title);openDrawer(dup.id);return;}
+
+  CARDS.unshift(card);
+  await saveCards();
+  pending=null;IMGS=[];
+  $('#prev').hidden=true;
+  $('#clipIn').value='';$('#clipCmt').value='';$('#clipTitle')&&0;
+  drawImgs();refresh();
+  toast('已存进知识库');
+  go('lib');
+}
+
+function linkOnly(){
+  const raw=$('#clipIn').value.trim();
+  if(!raw)return toast('先贴链接');
+  const url=normUrl(pickUrl(raw));
+  if(!url)return toast('这段里没找到链接；如果只有正文，直接点「整理成卡片」');
+  const dup=CARDS.find(c=>c.url&&normUrl(c.url)===url);
+  if(dup){toast('这条已经存过了：'+dup.title);openDrawer(dup.id);return;}
+  const t=$('#pvTitle').value.trim()||pickTitle(raw)||hostOf(url);
+  const cmts=rankComments(splitComments($('#clipCmt').value));
+  const tags=ngrams(t,3).slice(0,3).map(x=>x.w);
+  CARDS.unshift({
+    id:uid(),createdAt:Date.now(),kind:'link',title:t,url,site:hostOf(url),
+    summary:'只存了链接，没抓正文。写作时按标题和标签认它，点开可回原文。',
+    points:[],evidence:[],comments:cmts,
+    tags:tags.length?tags:[hostOf(url)],
+    keywords:tags.length?tags:[hostOf(url)],
+    images:IMGS.slice(0,6)
+  });
+  saveCards().then(()=>{
+    IMGS=[];drawImgs();$('#clipIn').value='';$('#clipCmt').value='';$('#prev').hidden=true;
+    refresh();toast('已存为链接卡片');go('lib');
+  });
+}
+
+/* ---- 知识库 ---- */
+function haystack(c){
+  return [c.title,c.summary,...(c.tags||[]),...(c.points||[]),...(c.evidence||[]),...(c.comments||[])].join(' ').toLowerCase();
+}
+function renderLib(){
+  const q=$('#q').value.trim().toLowerCase();
+  const cloud=$('#cloud');cloud.innerHTML='';
+  const cnt=new Map();
+  CARDS.forEach(c=>(c.tags||[]).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
+  [...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,16).forEach(([t,n])=>{
+    const el=document.createElement('span');
+    el.className='tag q'+(filterTag===t?' on':'');
+    el.textContent=t+' '+n;
+    el.onclick=()=>{filterTag=filterTag===t?null:t;renderLib();};
+    cloud.append(el);
+  });
+
+  let list=CARDS;
+  if(filterTag)list=list.filter(c=>(c.tags||[]).includes(filterTag));
+  if(q)list=list.filter(c=>haystack(c).includes(q));
+
+  const grid=$('#grid');grid.innerHTML='';
+  $('#libEmpty').hidden=list.length>0;
+  list.forEach(c=>{
+    const el=document.createElement('div');el.className='card';
+    const cmt=(c.comments||[]).length;
+    el.innerHTML=
+      (c.images&&c.images.length?'<img class="cov" src="'+c.images[0]+'" alt=""/>':'')
+      +'<div class="bd">'
+      +'<div class="tt">'+esc(c.title)+'</div>'
+      +'<div class="sm">'+esc(c.summary||'')+'</div>'
+      +'<div class="ft">'+(c.tags||[]).slice(0,3).map(t=>'<span class="mini-tag">'+esc(t)+'</span>').join('')+'</div>'
+      +'<div class="meta">'+esc(c.site||'')+' · '+(c.points||[]).length+' 观点 · '+cmt+' 评论 · '+fmt(c.createdAt)+'</div>'
+      +'</div>';
+    el.onclick=()=>openDrawer(c.id);
+    grid.append(el);
+  });
+}
+
+/* ---- 详情 ---- */
+function openDrawer(id){
+  const c=CARDS.find(x=>x.id===id);if(!c)return;
+  $('#drTitle').value=c.title;
+  $('#drSrc').innerHTML=
+    [c.site,c.createdAt?fmt(c.createdAt):''].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('<span class="dot"></span>');
+  $('#drLinkWrap').innerHTML=c.url
+    ?'<a class="linkbtn" href="'+esc(c.url)+'" target="_blank" rel="noopener">打开原文 ↗</a>':'';
+  $('#drGal').innerHTML=(c.images||[]).map(s=>'<img src="'+s+'" alt=""/>').join('');
+  $('#drGal').style.display=(c.images&&c.images.length)?'grid':'none';
+  drawerTags=[...(c.tags||[])];
+  drawTags($('#drTags'),drawerTags,()=>drawTags($('#drTags'),drawerTags,()=>{}));
+  $('#drSum').textContent=c.summary||'（无摘要）';
+  $('#drPoints').innerHTML=(c.points||[]).map(t=>'<li>'+esc(t)+'</li>').join('')||'<li style="color:var(--ink3)">无</li>';
+  $('#drEvidence').innerHTML=(c.evidence||[]).map(t=>'<li>'+esc(t)+'</li>').join('')||'<li style="color:var(--ink3)">无</li>';
+  const cm=c.comments||[];
+  $('#drCmtWrap').hidden=!cm.length;
+  $('#drComments').innerHTML=cm.map(t=>'<div class="quote">'+esc(t)+'</div>').join('');
+  const rel=CARDS.filter(x=>x.id!==c.id).map(x=>{
+    const common=(c.tags||[]).filter(t=>(x.tags||[]).includes(t));
+    return {x,common};
+  }).filter(o=>o.common.length).slice(0,3);
+  $('#drRel').innerHTML=rel.length
+    ?rel.map(o=>'<div>'+esc(o.x.title)+'<br><span style="color:var(--ink3);font-size:11.5px">共同标签：'+esc(o.common.join('、'))+'</span></div>').join('')
+    :'<span style="color:var(--ink3)">暂无共同标签的卡片</span>';
+  $('#drSave').onclick=async()=>{
+    const t=$('#drTitle').value.trim();
+    if(!t)return toast('标题不能空');
+    c.title=t;
+    c.tags=drawerTags.slice(0,8);
+    c.keywords=[...new Set([...(c.keywords||[]),...drawerTags])];
+    await saveCards();refresh();toast('已保存');
+  };
+  $('#drDel').onclick=async()=>{
+    if(!confirm('删除后不能恢复，确定？'))return;
+    CARDS=CARDS.filter(x=>x.id!==c.id);
+    await saveCards();$('#drawer').hidden=true;refresh();toast('已删除');
+  };
+  $('#drawer').hidden=false;
+}
+
+/* ---- 写作唤起 ---- */
+let tmr=null;
+function runSuggest(){
+  clearTimeout(tmr);
+  tmr=setTimeout(()=>{
+    const text=$('#doc').value;
+    $('#wc').textContent=text.replace(/\s/g,'').length+' 字';
+    const r=suggest(text,CARDS);
+    $('#keys').innerHTML=r.keys.map(k=>'<span>'+esc(k)+'</span>').join('');
+    const box=$('#sugList');
+    if(!r.hits.length){
+      box.innerHTML='<p class="hint" style="padding:8px 2px">'
+        +(r.keys.length?'识别到主题词，但库里没有足够相关的卡——不推，避免打扰。':'还没识别到主题词，多写两句。')
+        +'</p>';
+      updateStat();return;
+    }
+    box.innerHTML='';
+    r.hits.forEach(h=>{
+      const c=h.card;
+      const key=c.id+'|'+h.words.join('');
+      if(!exposed.has(key)){
+        exposed.add(key);
+        logEv({t:'expose',cardId:c.id,at:Date.now(),words:h.words});
+      }
+      const el=document.createElement('div');el.className='sug';
+      el.innerHTML='<div class="why"><i></i>你写到「'+esc(h.words.join('、'))+'」，这张卡里有</div>'
+        +'<b>'+esc(c.title)+'</b>'
+        +'<p>'+esc((c.points&&c.points[0])||(c.comments&&c.comments[0])||c.summary||'')+'</p>'
+        +'<div class="acts"><button class="accent sm">插入引用</button><button class="ghost sm">不相关</button></div>';
+      el.querySelector('.accent').onclick=()=>insertCite(c,h.words);
+      el.querySelector('.ghost').onclick=()=>{
+        logEv({t:'dismiss',cardId:c.id,at:Date.now(),words:h.words});
+        el.remove();updateStat();
+      };
+      box.append(el);
+    });
+    updateStat();
+  },420);
+}
+function insertCite(card,words){
+  const ta=$('#doc');
+  let n=citeMap[card.id];
+  if(!n){n=Object.keys(citeMap).length+1;citeMap[card.id]=n;}
+  const body=ta.value;
+  const sp='\n\n参考文献\n';
+  const i=body.indexOf(sp);
+  const main=i>-1?body.slice(0,i):body;
+  const refs=i>-1?body.slice(i+sp.length):'';
+  const pos=ta.selectionStart<=main.length?ta.selectionStart:main.length;
+  const mk='['+n+']';
+  const newMain=main.slice(0,pos)+mk+main.slice(pos);
+  const line=n+'. '+card.title+(card.site?'（'+card.site+'）':'');
+  const lines=refs.split('\n').filter(Boolean);
+  if(!lines.includes(line))lines.push(line);
+  ta.value=newMain+sp+lines.sort((a,b)=>parseInt(a)-parseInt(b)).join('\n');
+  ta.focus();
+  ta.selectionStart=ta.selectionEnd=pos+mk.length;
+  logEv({t:'insert',cardId:card.id,at:Date.now(),words});
+  updateStat();
+  toast('已插入 '+mk+'，文末自动生成参考文献');
+}
+function updateStat(){
+  const now=Date.now();
+  const today=evAll().filter(e=>now-e.at<864e5);
+  const ex=today.filter(e=>e.t==='expose').length;
+  const ins=today.filter(e=>e.t==='insert').length;
+  $('#sugStat').textContent='近 24 小时唤起 '+ex+' 次 · 采纳 '+ins+' 次';
+}
+
+/* ---- 数据 ---- */
+function renderData(){
+  const ev=evAll();
+  const n=ev.length,ex=ev.filter(e=>e.t==='expose').length;
+  const ins=ev.filter(e=>e.t==='insert').length;
+  const dis=ev.filter(e=>e.t==='dismiss').length;
+  const cards=CARDS.length;
+  const cover=cards?Math.round(CARDS.filter(c=>(c.tags||[]).length>=3).length/cards*100):0;
+  const withImg=cards?Math.round(CARDS.filter(c=>(c.images||[]).length).length/cards*100):0;
+  const adopt=ex?Math.round(ins/ex*100):0;
+
+  const kp=[
+    ['知识存量',cards,'张卡片'],
+    ['唤起',ex,'自动推送，不含手动搜'],
+    ['采纳',ins,'点了「插入引用」'],
+    ['采纳率',adopt+'%','低了没用，高了是打扰'],
+    ['判为不相关',dis,'用户主动点了「不相关」'],
+    ['带图卡片',withImg+'%','图片剪藏占比']
+  ];
+  $('#kpis').innerHTML=kp.map(([k,v,s])=>
+    '<div class="kpi"><span>'+k+'</span><b>'+v+'</b><small>'+s+'</small></div>').join('');
+
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
+    const s=d.getTime(),e=s+864e5;
+    const day=ev.filter(x=>x.at>=s&&x.at<e);
+    days.push({
+      d:(d.getMonth()+1)+'/'+d.getDate(),
+      ex:day.filter(x=>x.t==='expose').length,
+      ins:day.filter(x=>x.t==='insert').length
+    });
+  }
+  const max=Math.max(1,...days.map(d=>Math.max(d.ex,d.ins)));
+  $('#bars').innerHTML=days.map(d=>
+    '<div class="bar" title="唤起 '+d.ex+' 次，采纳 '+d.ins+' 次">'
+    +'<span class="nm" style="font-variant-numeric:tabular-nums">'+d.d+'</span>'
+    +'<span class="tr" style="position:relative">'
+    +'<span class="fl" style="width:'+(d.ex/max*100)+'%"></span>'
+    +(d.ins?'<span class="fl a" style="width:'+(d.ins/max*100)+'%;position:absolute;left:0;top:0;opacity:.85"></span>':'')
+    +'</span>'
+    +'<span class="vl">'+d.ex+' <span style="color:var(--ink3)">/ '+d.ins+'</span></span></div>').join('')
+    +'<div class="bar" style="margin-top:2px"><span class="nm" style="color:var(--ink3);font-weight:400">'
+    +'<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--ink);margin-right:4px"></span>唤起</span>'
+    +'<span style="font-size:11.5px;color:var(--ink3)"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent);margin:0 4px"></span>采纳</span></div>';
+
+  const list=[...ev].reverse().slice(0,60);
+  $('#dataEmpty').hidden=list.length>0;
+  $('#evBody').innerHTML=list.map(e=>{
+    const c=CARDS.find(x=>x.id===e.cardId);
+    const lab={expose:'唤起',insert:'采纳',dismiss:'不相关'}[e.t]||e.t;
+    const cls=e.t==='insert'?'ins':(e.t==='dismiss'?'dis':'');
+    return '<tr><td>'+fmt(e.at)+'</td><td><span class="pill '+cls+'">'+lab+'</span></td><td>'+esc(c?c.title:'（已删除）')+'</td></tr>';
+  }).join('');
+}
+
+/* ---- 全局刷新 ---- */
+function refresh(){
+  $('#navCount').textContent=CARDS.length;
+  $('#sfCount').textContent=CARDS.length;
+  const tags=new Set();CARDS.forEach(c=>(c.tags||[]).forEach(t=>tags.add(t)));
+  $('#sfTag').textContent=tags.size;
+  renderLib();renderData();
+}
+
+/* ---- 视图切换 ---- */
+function go(v){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(v==='lib')renderLib();
+  if(v==='data')renderData();
+  if(v==='write'){$('#doc').focus();runSuggest();}
+}
+
+/* ---- 示例 ---- */
+const SEED=[
+  {
+    title:'用户不会主动想起一个知识库',
+    summary:'深访里最关键的不是数据，是一个人的原话：我不是找不到，我是压根想不起来我存过这个东西。瓶颈不在检索，在唤起。',
+    points:['用户不是找不到，是想不起来自己存过——问题在唤起，不在检索。','主动检索这条主线假设了用户会主动来用，这个假设在深访里是断的。'],
+    evidence:['深访 6 人，5 个人描述过“需要时想不起存过”的场景。'],
+    comments:['我也是这个问题，收藏夹几百条从来没翻过','后来我干脆不收藏了，需要时重新搜一遍更快'],
+    tags:['唤起','用户研究','深访'],
+    keywords:['唤起','想不起来','深访','检索'],
+    site:'课程深访记录',url:'',images:[]
+  },
+  {
+    title:'收藏即完成的错觉',
+    summary:'60 份问卷里 87% 收藏过学习资料，其中 60% 收藏后几乎不看。收藏这个动作本身给了“我学过了”的心理回报，于是内容再也不被打开。',
+    points:['收藏给人的回报是“已经处理过”的错觉，这才是要打的靶子。','如果激励点不变，任何降低收藏门槛的优化都会加重囤积。'],
+    evidence:['87% 收藏过学习资料，其中 60% 收藏后几乎不看。','53% 需要旧资料时找不到，直接重新搜。'],
+    comments:['我收藏的那一刻真的觉得学到了','建议先别加收藏按钮，先把回看做顺'],
+    tags:['数字仓鼠症','问卷','行为数据'],
+    keywords:['数字仓鼠症','问卷','收藏','不看'],
+    site:'课程问卷（60 份）',url:'',images:[]
+  },
+  {
+    title:'整理是一次性成本，唤起才有复利',
+    summary:'整理知识库的收益是延后的，用户做整理那一刻感受不到回报，所以整理永远排最后。写作时被唤起，是把收益挪到当下。',
+    points:['整理的价值在未来，唤起的价值在当下——这是留存差异的根源。','产品不该要求用户先整理，应该在用户产出时替他调用存量。'],
+    evidence:['47% 认为手动分类太耗时，于是干脆不整理。'],
+    comments:['每次整理完三天又乱了','关键是整理完也没用上，白整理'],
+    tags:['整理成本','产品判断','唤起'],
+    keywords:['整理','成本','唤起','复利'],
+    site:'竞品与机制分析',url:'',images:[]
+  }
+];
+async function seed(){
+  for(const s of SEED){
+    CARDS.unshift({...s,id:uid(),createdAt:Date.now()-Math.floor(Math.random()*8)*36e5,kind:'text'});
+  }
+  await saveCards();refresh();toast('已放入 3 张示例卡');
+}
+
+/* ---- 绑定 ---- */
+function bind(){
+  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
+
+  $('#btnMake').onclick=buildPreview;
+  $('#btnLinkOnly').onclick=linkOnly;
+  $('#btnSave').onclick=saveCard;
+  $('#btnDiscard').onclick=()=>{pending=null;IMGS=[];drawImgs();$('#prev').hidden=true;toast('已丢掉');};
+
+  const drop=$('#drop');
+  drop.onclick=e=>{if(!e.target.closest('.thumb'))$('#filePick').click();};
+  $('#filePick').onchange=e=>{addFiles(e.target.files);e.target.value='';};
+  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
+  $('#clipIn').addEventListener('paste',e=>{
+    const items=[...(e.clipboardData||{}).items||[]];
+    const imgs=items.filter(i=>i.type.indexOf('image')===0).map(i=>i.getAsFile()).filter(Boolean);
+    if(imgs.length){e.preventDefault();addFiles(imgs);}
+  });
+
+  $('#q').oninput=()=>renderLib();
+  $('#btnSeedTop').onclick=()=>seed();
+  $('#btnSeedEmpty').onclick=()=>seed();
+
+  $('#doc').oninput=runSuggest;
+  $('#docTitle').oninput=()=>{
+    try{S.setItem(KEY.doc,JSON.stringify({title:$('#docTitle').value,body:$('#doc').value}));}catch(e){}
+  };
+  $('#btnMd').onclick=()=>{
+    const t=$('#docTitle').value.trim()||'未命名';
+    const blob=new Blob(['# '+t+'\n\n'+$('#doc').value+'\n'],{type:'text/markdown;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=t.replace(/[\\/:*?"<>|]/g,'_')+'.md';
+    a.click();toast('已导出 Markdown');
+  };
+
+  $('#drClose').onclick=()=>$('#drawer').hidden=true;
+  $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').hidden=true;};
+  $('#mdClose').onclick=()=>$('#modal').hidden=true;
+  $('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').hidden=true;};
+  document.body.insertAdjacentHTML('beforeend',
+    '<button id="btnSet" style="position:fixed;right:18px;bottom:18px;z-index:40;border-radius:99px;'
+    +'width:38px;height:38px;padding:0;background:#fff;box-shadow:0 4px 16px rgba(26,25,23,.12)" title="设置">⚙</button>');
+  $('#btnSet').onclick=()=>{
+    $('#mdStore').textContent='当前：浏览器 localStorage，'+CARDS.length+' 张卡，'+Math.round(JSON.stringify(CARDS).length/1024)+' KB。';
+    $('#modal').hidden=false;
+  };
+  $('#btnSeed').onclick=()=>seed();
+  $('#btnExport').onclick=()=>{
+    const data={exportedAt:new Date().toISOString(),cards:CARDS,events:evAll()};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='zhishi-backup.json';a.click();toast('已导出 JSON');
+  };
+  $('#btnImport').onclick=()=>$('#fileImport').click();
+  $('#fileImport').onchange=async e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    try{
+      const data=JSON.parse(await f.text());
+      const list=Array.isArray(data)?data:(data.cards||[]);
+      let added=0;
+      for(const c of list){
+        if(!c||!c.title)continue;
+        if(c.url&&CARDS.some(x=>x.url&&normUrl(x.url)===normUrl(c.url)))continue;
+        CARDS.unshift({...c,id:uid(),createdAt:c.createdAt||Date.now()});
+        added++;
+      }
+      await saveCards();refresh();
+      toast('导入 '+added+' 张'+(added<list.length?'，跳过重复 '+(list.length-added)+' 张':''));
+    }catch(err){toast('这个文件读不了，需要之前导出的 JSON');}
+    e.target.value='';
+  };
+  $('#btnClear').onclick=async()=>{
+    if(!confirm('清空所有卡片和埋点数据？'))return;
+    CARDS=[];S.removeItem(KEY.cards);S.removeItem(KEY.events);
+    $('#modal').hidden=true;refresh();toast('已清空');
+  };
+
+  try{
+    const d=JSON.parse(S.getItem(KEY.doc)||'null');
+    if(d){$('#docTitle').value=d.title||'';$('#doc').value=d.body||'';}
+  }catch(e){}
+}
+
+/* ---- 启动 ---- */
+(async function init(){
+  bind();
+  await loadCards();
+  EVENTS=evAll();
+  if(!CARDS.length&&!S.getItem(KEY.seen)){
+    S.setItem(KEY.seen,'1');
+    await seed();
+    setTimeout(()=>toast('已放 3 张示例，可在右下角设置里清空'),600);
+  }
+  refresh();
+  $('#wc').textContent=($('#doc').value.replace(/\s/g,'').length)+' 字';
+  updateStat();
+})();
+})();
+</script>
+</body>
+</html>

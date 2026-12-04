@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>知拾 · 个人知识管理</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">知</span><b>知拾</b><em>收藏的东西，会在你写东西时自己回来</em></div>
+  <div class="topsearch">
+    <input id="globalSearch" placeholder="检索你的知识库：标题、标签、正文都搜"/>
+  </div>
+  <div class="topright">
+    <span id="storeBadge" class="badge" title="数据存放位置">本地浏览器</span>
+    <button id="btnSettings" class="ghost">设置</button>
+  </div>
+</header>
+
+<div id="guide" class="guide" hidden>
+  <span>第一次用，按这个顺序走一遍就行：<b>①剪藏</b> 粘一段文字 → 点「结构化正文」→ 存进知识库 → 去 <b>③写作</b> 随便写一句，右边会自己弹出相关的卡。</span>
+  <button id="guideClose" class="ghost">知道了</button>
+</div>
+
+<div class="layout">
+  <nav class="side">
+    <button class="navitem active" data-view="clip"><span>①</span>剪藏</button>
+    <button class="navitem" data-view="lib"><span>②</span>知识库<i id="navCount">0</i></button>
+    <button class="navitem" data-view="write"><span>③</span>写作</button>
+    <button class="navitem" data-view="data"><span>④</span>数据</button>
+    <div class="sidefoot">
+      <p>V1 只做一件事：让你的存量内容在写作时被唤起。</p>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- ① 剪藏 -->
+    <section id="view-clip" class="view active">
+      <h1>剪藏</h1>
+      <p class="sub">贴一个链接，或者直接把正文粘进来。系统会去广告、查重、拆成可以引用的卡片。</p>
+
+      <div class="clipgrid">
+        <div class="panel">
+          <label class="lbl">链接 / 整段分享文案</label>
+          <div class="row">
+            <input id="clipUrl" placeholder="粘贴链接，或整段分享文案：小红书那种“【标题】😆 短码 😆 https://…”直接糊进来也行"/>
+            <button id="btnFetch" class="primary">抓取</button>
+          </div>
+          <label class="lbl" style="margin-top:14px">正文（抓不到链接时用这个）</label>
+          <textarea id="clipRaw" rows="7" placeholder="把网页正文粘到这里，多余的导航、广告文字会自动清掉"></textarea>
+          <div class="row" style="margin-top:10px">
+            <input id="clipTitle" placeholder="标题（可留空，会自动从文案里取）"/>
+            <button id="btnExtract" class="primary">结构化正文</button>
+            <button id="btnQuickSave" class="ghost" title="抓不到正文时，只靠标题和链接建一张卡">只存链接</button>
+          </div>
+          <p id="clipHint" class="hint">提示：同一链接重复剪藏会被拦下，不会产生重复卡片。</p>
+        </div>
+
+        <div class="panel" id="reviewPanel" hidden>
+          <div class="panelhead"><b>结构化结果</b><span id="reviewMeta" class="meta"></span></div>
+          <label class="lbl">摘要</label>
+          <textarea id="revSummary" rows="2"></textarea>
+          <label class="lbl">观点</label>
+          <ul id="revPoints" class="editable"></ul>
+          <label class="lbl">论据 / 数据</label>
+          <ul id="revEvidence" class="editable"></ul>
+          <label class="lbl">标签</label>
+          <div id="revTags" class="tagbox"></div>
+          <div class="row" style="margin-top:14px">
+            <button id="btnSaveCard" class="primary">存进知识库</button>
+            <button id="btnDiscard" class="ghost">丢弃</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 知识库 -->
+    <section id="view-lib" class="view">
+      <h1>知识库</h1>
+      <p class="sub">按标签筛、按关键词搜。点开任意卡片，可以改标签、看它和哪些卡关联。</p>
+      <div id="tagCloud" class="tagcloud"></div>
+      <div id="cardList" class="cards"></div>
+      <div id="libEmpty" class="empty" hidden>
+        <p>还没有卡片。去「剪藏」存第一条，或者先放三张示例感受一下完整闭环。</p>
+        <button id="btnSeedEmpty" class="primary" style="margin-top:10px">放三张示例</button>
+      </div>
+    </section>
+
+    <!-- ③ 写作 -->
+    <section id="view-write" class="view">
+      <h1>写作</h1>
+      <p class="sub">在左边写你的东西。右边只在你真的写到相关主题时才出现卡片——不相关就闭嘴。</p>
+      <div class="writewrap">
+        <div class="editor">
+          <div class="editortool">
+            <input id="docTitle" placeholder="文档标题"/>
+            <span id="wordCount" class="meta">0 字</span>
+            <button id="btnExportMd" class="ghost">导出 Markdown</button>
+          </div>
+          <textarea id="docBody" placeholder="开始写…&#10;&#10;试着写一句：「很多学生的收藏夹里堆了几百条链接，但从来不会回去看」——看看右边会不会有反应。"></textarea>
+        </div>
+        <aside class="sugbox">
+          <div class="sughead">
+            <b>正在写</b>
+            <div id="writingKeys" class="keys"></div>
+          </div>
+          <div id="sugList" class="suglist">
+            <p class="hint">还没识别到主题词。多写两句。</p>
+          </div>
+          <div class="sugfoot">
+            <span id="sugStat" class="meta">本页唤起 0 次 · 采纳 0 次</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ④ 数据 -->
+    <section id="view-data" class="view">
+      <h1>数据</h1>
+      <p class="sub">这一页是给自己看的：唤起到底有没有用。判断标准不是唤起次数多，是采纳率低到不打扰、又不至于没人用。</p>
+      <div id="kpis" class="kpis"></div>
+      <div class="panel">
+        <div class="panelhead"><b>唤起明细</b><span class="meta">最近 200 条</span></div>
+        <table id="eventTable" class="tbl">
+          <thead><tr><th>时间</th><th>事件</th><th>卡片</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="dataEmpty" class="hint">还没有数据。去「写作」写几句，触发一次唤起。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 卡片详情抽屉 -->
+<div id="drawer" class="drawer" hidden>
+  <div class="drawerbody">
+    <div class="drawerhead">
+      <input id="drTitle" class="drtitle" placeholder="卡片标题"/>
+      <button id="drClose" class="ghost">关闭</button>
+    </div>
+    <p id="drSource" class="meta"></p>
+    <a id="drOpen" class="btnlink" target="_blank" rel="noopener" hidden>打开原文 ↗</a>
+    <div id="drTags" class="tagbox"></div>
+    <h3>摘要</h3><p id="drSummary"></p>
+    <h3>观点</h3><ul id="drPoints"></ul>
+    <h3>论据 / 数据</h3><ul id="drEvidence"></ul>
+    <h3>相关卡片</h3><div id="drRelated" class="rel"></div>
+    <div class="row" style="margin-top:18px">
+      <button id="drSave" class="primary">保存修改</button>
+      <button id="drDelete" class="danger">删除这张卡</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div id="modal" class="modal" hidden>
+  <div class="modalbody">
+    <div class="drawerhead"><h2>设置</h2><button id="mdClose" class="ghost">关闭</button></div>
+    <h3>数据</h3>
+    <p class="meta" id="mdStore"></p>
+    <div class="row">
+      <button id="btnExportJson" class="ghost">导出全部数据（JSON）</button>
+      <button id="btnImport" class="ghost">导入数据</button>
+      <input id="fileImport" type="file" accept=".json,application/json" hidden/>
+      <button id="btnSeed" class="ghost">导入示例数据</button>
+      <button id="btnClear" class="danger">清空</button>
+    </div>
+    <h3>关于这个 Demo</h3>
+    <p class="meta">纯前端运行时，数据存在这台设备的浏览器里，换设备不同步；启动本地服务端（见 README）后会自动切到 SQLite + API 模式，能直接抓取链接、支持跨设备。</p>
+    <h3>接口</h3>
+    <pre id="mdApi" class="code"></pre>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>知拾 · 个人知识管理</title>
+<style>
+/* hidden 必须压过 .modal/.drawer 的 display:flex，否则弹层一进来就全屏遮住页面 */
+[hidden]{display:none !important}
+
+:root{
+  --bg:#f6f7fa; --panel:#fff; --line:#e4e7ee; --ink:#1a1f2e; --ink2:#5b6376;
+  --ink3:#8d94a6; --brand:#2f4bd8; --brand-l:#eef1ff; --warn:#c2410c; --ok:#0f7a52;
+  --r:10px; --sh:0 1px 2px rgba(20,26,45,.06),0 8px 24px rgba(20,26,45,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;transition:.15s}
+button:hover{border-color:#c3c9d8}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+button.primary:hover{background:#2540c4}
+button.ghost{background:#fff}
+button.danger{color:#b42318;border-color:#f0c9c4}
+button.danger:hover{background:#fff5f4}
+input,textarea{font:inherit;color:var(--ink);width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:#9aa8ee;box-shadow:0 0 0 3px #eef1ff}
+textarea{resize:vertical;line-height:1.7}
+h1{font-size:21px;margin:0 0 4px;letter-spacing:-.2px}
+h2{font-size:16px;margin:0}
+h3{font-size:13px;margin:18px 0 6px;color:var(--ink2);font-weight:600}
+ul{margin:0;padding-left:18px}
+li{margin:3px 0}
+
+/* top */
+.topbar{height:56px;display:flex;align-items:center;gap:18px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.brand b{font-size:16px;letter-spacing:.5px}
+.brand em{font-style:normal;font-size:12px;color:var(--ink3)}
+.logo{display:inline-flex;width:24px;height:24px;border-radius:7px;background:var(--brand);color:#fff;align-items:center;justify-content:center;font-size:13px;font-weight:700;transform:translateY(2px)}
+.topsearch{flex:1;max-width:460px}
+.topsearch input{background:var(--bg);border-color:transparent}
+.topright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.badge{font-size:12px;color:var(--ok);background:#effaf4;border:1px solid #cdeade;padding:3px 9px;border-radius:99px}
+.badge.remote{color:var(--brand);background:var(--brand-l);border-color:#d6ddfb}
+
+/* layout */
+.layout{display:flex;min-height:calc(100% - 56px)}
+.side{width:168px;flex:0 0 168px;border-right:1px solid var(--line);background:#fff;padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:56px;height:calc(100vh - 56px)}
+.navitem{display:flex;align-items:center;gap:9px;border:none;background:none;text-align:left;padding:9px 11px;border-radius:8px;color:var(--ink2);width:100%}
+.navitem span{color:var(--ink3);font-size:12px}
+.navitem i{margin-left:auto;font-style:normal;font-size:11px;color:var(--ink3);background:var(--bg);border-radius:99px;padding:0 6px}
+.navitem:hover{background:#f7f8fb}
+.navitem.active{background:var(--brand-l);color:var(--brand);font-weight:600}
+.navitem.active span{color:var(--brand)}
+.sidefoot{margin-top:auto;padding:12px 10px;color:var(--ink3);font-size:12px;line-height:1.6;border-top:1px solid var(--line)}
+.sidefoot p{margin:0}
+
+.main{flex:1;padding:26px 30px 60px;max-width:1240px}
+.view{display:none}
+.view.active{display:block}
+.sub{color:var(--ink2);margin:0 0 18px;max-width:760px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.lbl{display:block;font-size:12px;color:var(--ink2);margin:0 0 6px;font-weight:600}
+.row{display:flex;gap:10px;align-items:center}
+.row>input{flex:1}
+.hint{color:var(--ink3);font-size:12px;margin:10px 0 0}
+.meta{color:var(--ink3);font-size:12px}
+
+.clipgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:980px){.clipgrid{grid-template-columns:1fr}}
+
+.editable{list-style:none;padding:0;margin:0 0 6px}
+.editable li{display:flex;gap:8px;align-items:flex-start;background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px}
+.editable li input{border:none;background:none;padding:0;font-size:13px}
+.editable li button{border:none;background:none;color:var(--ink3);padding:0 2px;font-size:15px;line-height:1}
+
+.tagbox{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;background:var(--brand-l);color:var(--brand);border:1px solid #dde3fb;border-radius:99px;padding:2px 10px}
+.tag.plain{background:var(--bg);color:var(--ink2);border-color:var(--line);cursor:pointer}
+.tag.plain.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tagbox input{border:none;background:none;width:90px;padding:2px 0;font-size:12px}
+
+/* lib */
+.tagcloud{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;transition:.15s;box-shadow:var(--sh)}
+.card:hover{border-color:#c9d1ea;transform:translateY(-1px)}
+.card b{display:block;font-size:14px;margin-bottom:5px;line-height:1.45}
+.card p{margin:0 0 9px;color:var(--ink2);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .cf{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card .src{font-size:11px;color:var(--ink3);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--ink3);text-align:center;padding:60px 20px;border:1px dashed var(--line);border-radius:var(--r);background:#fff}
+
+/* write */
+.writewrap{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media(max-width:1000px){.writewrap{grid-template-columns:1fr}}
+.editor{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.editortool{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.editortool input{border:none;font-weight:600;font-size:15px;padding:0}
+.editortool input:focus{box-shadow:none}
+#docBody{border:none;border-radius:0;min-height:58vh;padding:18px;font-size:15px;line-height:1.9}
+#docBody:focus{box-shadow:none}
+.sugbox{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);position:sticky;top:74px}
+.sughead{padding:12px 14px;border-bottom:1px solid var(--line)}
+.keys{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;min-height:20px}
+.keys span{font-size:11.5px;background:#fff5ea;color:var(--warn);border:1px solid #f6dfc8;border-radius:99px;padding:1px 8px}
+.suglist{padding:10px 12px;min-height:120px}
+.sug{background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:10px 11px;margin-bottom:9px}
+.sug .why{font-size:11.5px;color:var(--brand);margin-bottom:5px}
+.sug b{font-size:13px;display:block;line-height:1.45;margin-bottom:4px}
+.sug p{font-size:12px;color:var(--ink2);margin:0 0 8px}
+.sug .acts{display:flex;gap:6px}
+.sug .acts button{padding:3px 10px;font-size:12px}
+.sugfoot{padding:9px 14px;border-top:1px solid var(--line)}
+
+/* data */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.kpi b{display:block;font-size:26px;letter-spacing:-.5px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--ink2)}
+.kpi small{display:block;font-size:11px;color:var(--ink3);margin-top:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;color:var(--ink3);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px 8px;border-bottom:1px solid #f1f3f8;color:var(--ink2)}
+.tbl td:first-child{color:var(--ink3);white-space:nowrap}
+.pill{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--ink2)}
+.pill.ins{background:#effaf4;color:var(--ok)}
+.pill.dis{background:#fdf3f2;color:#b42318}
+
+/* drawer / modal */
+.drawer,.modal{position:fixed;inset:0;background:rgba(18,22,34,.32);z-index:50;display:flex;justify-content:flex-end}
+.modal{justify-content:center;align-items:center}
+.drawerbody,.modalbody{background:#fff;width:min(520px,92vw);height:100%;overflow:auto;padding:22px 24px}
+.modalbody{height:auto;max-height:86vh;border-radius:14px;width:min(560px,92vw)}
+.drawerhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.drawerhead h2{line-height:1.45}
+.rel{display:flex;flex-direction:column;gap:6px}
+.rel div{font-size:12.5px;color:var(--ink2);border-left:2px solid var(--brand-l);padding-left:9px}
+.code{background:#f7f8fb;border:1px solid var(--line);border-radius:8px;padding:11px;font-size:12px;overflow:auto;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:99px;font-size:13px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+.btnlink{display:inline-block;font-size:12.5px;color:var(--brand);text-decoration:none;
+  border:1px solid #d6ddfb;background:var(--brand-l);border-radius:8px;padding:4px 10px;margin:6px 0}
+.btnlink:hover{background:#e4e9ff}
+.kindtag{font-size:11px;color:var(--ink3);border:1px dashed var(--line);border-radius:99px;padding:0 7px}
+
+.guide{display:flex;align-items:center;gap:14px;justify-content:space-between;
+  background:#fffbeb;border-bottom:1px solid #f5e3b3;color:#7a5b13;padding:9px 20px;font-size:13px}
+.guide b{color:#5b420b}
+.guide button{padding:4px 12px;font-size:12px;border-color:#e8d49a;background:#fff}
+.drtitle{font-size:17px;font-weight:600;border:none;padding:2px 0;background:transparent}
+.drtitle:focus{box-shadow:none;border-bottom:1px solid var(--brand)}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">知</span><b>知拾</b><em>收藏的东西，会在你写东西时自己回来</em></div>
+  <div class="topsearch">
+    <input id="globalSearch" placeholder="检索你的知识库：标题、标签、正文都搜"/>
+  </div>
+  <div class="topright">
+    <span id="storeBadge" class="badge" title="数据存放位置">本地浏览器</span>
+    <button id="btnSettings" class="ghost">设置</button>
+  </div>
+</header>
+
+<div id="guide" class="guide" hidden>
+  <span>第一次用，按这个顺序走一遍就行：<b>①剪藏</b> 粘一段文字 → 点「结构化正文」→ 存进知识库 → 去 <b>③写作</b> 随便写一句，右边会自己弹出相关的卡。</span>
+  <button id="guideClose" class="ghost">知道了</button>
+</div>
+
+<div class="layout">
+  <nav class="side">
+    <button class="navitem active" data-view="clip"><span>①</span>剪藏</button>
+    <button class="navitem" data-view="lib"><span>②</span>知识库<i id="navCount">0</i></button>
+    <button class="navitem" data-view="write"><span>③</span>写作</button>
+    <button class="navitem" data-view="data"><span>④</span>数据</button>
+    <div class="sidefoot">
+      <p>V1 只做一件事：让你的存量内容在写作时被唤起。</p>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- ① 剪藏 -->
+    <section id="view-clip" class="view active">
+      <h1>剪藏</h1>
+      <p class="sub">贴一个链接，或者直接把正文粘进来。系统会去广告、查重、拆成可以引用的卡片。</p>
+
+      <div class="clipgrid">
+        <div class="panel">
+          <label class="lbl">链接 / 整段分享文案</label>
+          <div class="row">
+            <input id="clipUrl" placeholder="粘贴链接，或整段分享文案：小红书那种“【标题】😆 短码 😆 https://…”直接糊进来也行"/>
+            <button id="btnFetch" class="primary">抓取</button>
+          </div>
+          <label class="lbl" style="margin-top:14px">正文（抓不到链接时用这个）</label>
+          <textarea id="clipRaw" rows="7" placeholder="把网页正文粘到这里，多余的导航、广告文字会自动清掉"></textarea>
+          <div class="row" style="margin-top:10px">
+            <input id="clipTitle" placeholder="标题（可留空，会自动从文案里取）"/>
+            <button id="btnExtract" class="primary">结构化正文</button>
+            <button id="btnQuickSave" class="ghost" title="抓不到正文时，只靠标题和链接建一张卡">只存链接</button>
+          </div>
+          <p id="clipHint" class="hint">提示：同一链接重复剪藏会被拦下，不会产生重复卡片。</p>
+        </div>
+
+        <div class="panel" id="reviewPanel" hidden>
+          <div class="panelhead"><b>结构化结果</b><span id="reviewMeta" class="meta"></span></div>
+          <label class="lbl">摘要</label>
+          <textarea id="revSummary" rows="2"></textarea>
+          <label class="lbl">观点</label>
+          <ul id="revPoints" class="editable"></ul>
+          <label class="lbl">论据 / 数据</label>
+          <ul id="revEvidence" class="editable"></ul>
+          <label class="lbl">标签</label>
+          <div id="revTags" class="tagbox"></div>
+          <div class="row" style="margin-top:14px">
+            <button id="btnSaveCard" class="primary">存进知识库</button>
+            <button id="btnDiscard" class="ghost">丢弃</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 知识库 -->
+    <section id="view-lib" class="view">
+      <h1>知识库</h1>
+      <p class="sub">按标签筛、按关键词搜。点开任意卡片，可以改标签、看它和哪些卡关联。</p>
+      <div id="tagCloud" class="tagcloud"></div>
+      <div id="cardList" class="cards"></div>
+      <div id="libEmpty" class="empty" hidden>
+        <p>还没有卡片。去「剪藏」存第一条，或者先放三张示例感受一下完整闭环。</p>
+        <button id="btnSeedEmpty" class="primary" style="margin-top:10px">放三张示例</button>
+      </div>
+    </section>
+
+    <!-- ③ 写作 -->
+    <section id="view-write" class="view">
+      <h1>写作</h1>
+      <p class="sub">在左边写你的东西。右边只在你真的写到相关主题时才出现卡片——不相关就闭嘴。</p>
+      <div class="writewrap">
+        <div class="editor">
+          <div class="editortool">
+            <input id="docTitle" placeholder="文档标题"/>
+            <span id="wordCount" class="meta">0 字</span>
+            <button id="btnExportMd" class="ghost">导出 Markdown</button>
+          </div>
+          <textarea id="docBody" placeholder="开始写…&#10;&#10;试着写一句：「很多学生的收藏夹里堆了几百条链接，但从来不会回去看」——看看右边会不会有反应。"></textarea>
+        </div>
+        <aside class="sugbox">
+          <div class="sughead">
+            <b>正在写</b>
+            <div id="writingKeys" class="keys"></div>
+          </div>
+          <div id="sugList" class="suglist">
+            <p class="hint">还没识别到主题词。多写两句。</p>
+          </div>
+          <div class="sugfoot">
+            <span id="sugStat" class="meta">本页唤起 0 次 · 采纳 0 次</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ④ 数据 -->
+    <section id="view-data" class="view">
+      <h1>数据</h1>
+      <p class="sub">这一页是给自己看的：唤起到底有没有用。判断标准不是唤起次数多，是采纳率低到不打扰、又不至于没人用。</p>
+      <div id="kpis" class="kpis"></div>
+      <div class="panel">
+        <div class="panelhead"><b>唤起明细</b><span class="meta">最近 200 条</span></div>
+        <table id="eventTable" class="tbl">
+          <thead><tr><th>时间</th><th>事件</th><th>卡片</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="dataEmpty" class="hint">还没有数据。去「写作」写几句，触发一次唤起。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 卡片详情抽屉 -->
+<div id="drawer" class="drawer" hidden>
+  <div class="drawerbody">
+    <div class="drawerhead">
+      <input id="drTitle" class="drtitle" placeholder="卡片标题"/>
+      <button id="drClose" class="ghost">关闭</button>
+    </div>
+    <p id="drSource" class="meta"></p>
+    <a id="drOpen" class="btnlink" target="_blank" rel="noopener" hidden>打开原文 ↗</a>
+    <div id="drTags" class="tagbox"></div>
+    <h3>摘要</h3><p id="drSummary"></p>
+    <h3>观点</h3><ul id="drPoints"></ul>
+    <h3>论据 / 数据</h3><ul id="drEvidence"></ul>
+    <h3>相关卡片</h3><div id="drRelated" class="rel"></div>
+    <div class="row" style="margin-top:18px">
+      <button id="drSave" class="primary">保存修改</button>
+      <button id="drDelete" class="danger">删除这张卡</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div id="modal" class="modal" hidden>
+  <div class="modalbody">
+    <div class="drawerhead"><h2>设置</h2><button id="mdClose" class="ghost">关闭</button></div>
+    <h3>数据</h3>
+    <p class="meta" id="mdStore"></p>
+    <div class="row">
+      <button id="btnExportJson" class="ghost">导出全部数据（JSON）</button>
+      <button id="btnImport" class="ghost">导入数据</button>
+      <input id="fileImport" type="file" accept=".json,application/json" hidden/>
+      <button id="btnSeed" class="ghost">导入示例数据</button>
+      <button id="btnClear" class="danger">清空</button>
+    </div>
+    <h3>关于这个 Demo</h3>
+    <p class="meta">纯前端运行时，数据存在这台设备的浏览器里，换设备不同步；启动本地服务端（见 README）后会自动切到 SQLite + API 模式，能直接抓取链接、支持跨设备。</p>
+    <h3>接口</h3>
+    <pre id="mdApi" class="code"></pre>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script>
+/* 知拾 · 结构与唤起算法（纯函数，可在 Node 里单测） */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ZSCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+'use strict';
+
+const STOP = new Set(('的了和与及或是在有就都而及其这那这个那个我们你们他们它们一个一种一些可以不是没有不会不能因为所以但是然后如果虽然还是已经非常很多比较这样那样什么怎么为什么自己别人东西时候问题方法情况部分方面通过以及对于关于根据由于目前现在这种那种的话来说也就是只是不过其实真的确实当然可能应该需要必须一定有点一直起来下来出来上去过来过去知道觉得认为说着为以从向于把被让给跟同之则而且也还再又更最很太每各该此上下内外的地得着过每').split('')); 
+
+const BAD_EDGE = new Set(('的了和与及或是在有就都而及其这那这个那个我你他她它们个种些'
+  + '最更很太没不别要会能可以把被让给跟同从向对于以为之则也还再又非常每各某该此上下中内外的地得着过').split(''));
+const NUMRE = new RegExp('(\\d+(\\.\\d+)?\\s*(%|％|份|人|位|个|次|倍|万|元|天|小时|分钟|条|篇|门|年|月))'
+  + '|([一二三四五六七八九十百千万两]+(成|分之[一二三四五六七八九十]+|份|人|位|个|倍|条|篇))');
+const VIEW = /(应该|需要|必须|核心|本质|关键在于|要解决|不是.{0,14}而是|意味着|说明|真正|根本不|问题不在|判断|取舍|我倾向|结论是)/;
+const EVID = /(数据显示|研究|调查|问卷|访谈|统计|其中|占比|平均|样本|发现|结果表明|根据.{0,8}报告)/;
+const METH = /(方法|步骤|流程|做法|通过|首先|其次|最后|路径|机制|策略)/;
+
+function cleanText(raw) {
+  let t = String(raw || '').replace(/\r/g, '');
+  t = t.replace(/[ \t\u00a0]+/g, ' ');
+  const lines = t.split('\n').map(s => s.trim()).filter(Boolean);
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    let cur = lines[i];
+    // 网页正文常见断行：短行、不以句末标点结尾，则与下一行合并
+    while (cur.length < 24 && !/[。！？；：!?;:”"]$/.test(cur) && i + 1 < lines.length) {
+      cur += lines[++i];
+    }
+    out.push(cur);
+  }
+  let s = out.join('\n');
+  // 去广告/导航常见噪声行
+  s = s.split('\n').filter(l => {
+    if (l.length <= 3) return false;
+    if (/^(广告|登录|注册|首页|上一篇|下一篇|相关阅读|推荐阅读|版权声明|免责声明|扫码|关注我们|分享到)/.test(l)) return false;
+    if (/(点击|长按).{0,6}(查看|关注|下载|阅读原文)/.test(l)) return false;
+    return true;
+  }).join('\n');
+  return s.trim();
+}
+
+function splitSentences(text) {
+  return text.replace(/([。！？；!?;\n])/g, '$1\u0001')
+    .split('\u0001').map(s => s.trim()).filter(s => s.length >= 8 && s.length <= 220);
+}
+
+function ngrams(input, max = 3) {
+  const useDf = Array.isArray(input);
+  const docs = useDf ? input : [input];
+  const freq = new Map(), df = new Map();
+  for (const doc of docs) {
+    const s = String(doc).replace(/[^\u4e00-\u9fa5A-Za-z0-9%.]/g, ' ').replace(/\s+/g, ' ');
+    const seen = new Set();
+    for (const ch of s.split(' ').filter(Boolean)) {
+      if (!/[\u4e00-\u9fa5]/.test(ch)) continue;
+      for (let n = 2; n <= max; n++) {
+        for (let i = 0; i + n <= ch.length; i++) {
+          const g = ch.slice(i, i + n);
+          if (STOP.has(g)) continue;
+          if ([...g].every(c => STOP.has(c))) continue;
+          if (BAD_EDGE.has(g[0]) || BAD_EDGE.has(g[g.length - 1])) continue;
+          freq.set(g, (freq.get(g) || 0) + 1);
+          seen.add(g);
+        }
+      }
+    }
+    for (const g of seen) df.set(g, (df.get(g) || 0) + 1);
+  }
+  const arr = [...freq.entries()].map(([w, f]) => {
+    const d = df.get(w) || 1;
+    return { w, f, df: d, s: d * f * Math.pow(w.length, 0.5) };
+  });
+  arr.sort((a, b) => b.s - a.s);
+  const kept = [];
+  for (const it of arr) {
+    if (kept.some(k => (k.w.includes(it.w) || it.w.includes(k.w)) && k.df === it.df)) continue;
+    kept.push(it);
+    if (kept.length >= 12) break;
+  }
+  // 多句文本里只在单句出现的片段，多是跨词的偶发组合，不该当标签
+  if (useDf) {
+    const INNER = /[的了着过是在就都而及其这那那我你他她它们个种些不没别把被让给跟同从向于以为之则也还再又每各此已]/;
+    const clean = kept.filter(k => !INNER.test(k.w));
+    const strong = clean.filter(k => k.df >= 2);
+    if (strong.length >= 2) return strong.slice(0, 12);
+    return clean.slice(0, 12);
+  }
+  return kept;
+}
+
+function classify(s) {
+  const hasNum = NUMRE.test(s);
+  if (EVID.test(s) && (hasNum || /样本|数据|结果|调查|访谈/.test(s))) return 'evidence';
+  if (hasNum && /\d+\s*(%|％)/.test(s)) return 'evidence';
+  if (VIEW.test(s)) return 'point';
+  if (METH.test(s)) return 'method';
+  return 'other';
+}
+
+function scoreSentence(s, idx, total) {
+  let sc = 0;
+  const pos = idx / Math.max(total, 1);
+  if (pos < 0.35) sc += 1.2; else if (pos > 0.85) sc += 0.2;
+  if (NUMRE.test(s)) sc += 1.4;
+  if (VIEW.test(s)) sc += 1.1;
+  if (EVID.test(s)) sc += 1.0;
+  if (s.length >= 20 && s.length <= 95) sc += 0.9;
+  else if (s.length > 140) sc -= 0.8;
+  if (/[“”「」"]/.test(s)) sc += 0.5;
+  if (/^(图|表|来源|编辑|作者|责编)/.test(s)) sc -= 2;
+  return sc;
+}
+
+function structure(rawText, title, url) {
+  const text = cleanText(rawText);
+  const sents = splitSentences(text);
+  if (!sents.length) return null;
+  const scored = sents.map((s, i) => ({ s, i, sc: scoreSentence(s, i, sents.length), t: classify(s) }));
+  const points = scored.filter(x => x.t === 'point').sort((a, b) => b.sc - a.sc).slice(0, 3).map(x => x.s);
+  const evidence = scored.filter(x => x.t === 'evidence').sort((a, b) => b.sc - a.sc).slice(0, 3).map(x => x.s);
+  const methods = scored.filter(x => x.t === 'method').sort((a, b) => b.sc - a.sc).slice(0, 2).map(x => x.s);
+  const top = [...scored].sort((a, b) => b.sc - a.sc);
+  const summaryBase = top.slice(0, 2).sort((a, b) => a.i - b.i).map(x => x.s).join('');
+  const summary = summaryBase.length > 110 ? summaryBase.slice(0, 108) + '…' : summaryBase;
+  const kw = ngrams(sents, 3).slice(0, 5).map(x => x.w);
+  return {
+    title: (title || '').trim() || (sents[0] || '').slice(0, 28),
+    url: url || '',
+    summary,
+    points: points.length ? points : top.slice(0, 2).map(x => x.s),
+    evidence: evidence.length ? evidence : (methods.length ? methods : []),
+    tags: kw,
+    keywords: kw,
+    textLen: text.length,
+    sentenceCount: sents.length
+  };
+}
+
+function docKeywords(text, limit = 8) {
+  return ngrams(text, 3).slice(0, limit).map(x => x.w);
+}
+
+/* 唤起：只在与卡片真实相关时才推 */
+function suggest(docText, cards) {
+  const t = String(docText || '').replace(/\s+/g, '');
+  if (t.length < 12 || !cards.length) return { keys: [], hits: [] };
+  const hits = [];
+  const keySet = new Map();
+  for (const c of cards) {
+    const vocab = [...new Set([...(c.tags || []), ...(c.keywords || [])])]
+      .filter(w => w && w.length >= 2);
+    // 卡片没打标签时，用标题里的词兜底
+    if (vocab.length < 3 && c.title) {
+      ngrams(c.title, 2).slice(0, 3).forEach(x => vocab.push(x.w));
+    }
+    const matched = [...new Set(vocab)].filter(w =>
+      t.includes(w) || (w.length > 2 && t.includes(w.slice(0, 2)) && t.includes(w.slice(-2))));
+    if (!matched.length) continue;
+    let sc = 0;
+    for (const w of matched) {
+      sc += 1 + (w.length >= 3 ? 0.4 : 0) + ((c.title || '').includes(w) ? 0.6 : 0);
+    }
+    sc = sc / Math.max(4, vocab.length * 0.6);
+    if (sc < 0.22) continue;
+    hits.push({ card: c, score: sc, words: matched.slice(0, 3) });
+    matched.forEach(w => keySet.set(w, (keySet.get(w) || 0) + 1));
+  }
+  hits.sort((a, b) => b.score - a.score);
+  return { keys: [...keySet.keys()].slice(0, 5), hits: hits.slice(0, 2) };
+}
+
+return { cleanText, splitSentences, ngrams, structure, suggest, docKeywords, classify, scoreSentence };
+});
+
+</script>
+<script>
+/* 知拾 V1 — 剪藏 / 结构化 / 写作唤起 / 埋点
+   纯前端可独立运行（localStorage）；若检测到 /api/ping，则切到服务端 SQLite + API。 */
+(() => {
+'use strict';
+
+/* ---------------- 存储层 ---------------- */
+/* 安全存储：内嵌 iframe 里 localStorage 可能被浏览器禁用，
+   一旦禁用直接抛 SecurityError，整个页面就点不动了。这里改成可用则用、不可用退内存。 */
+const S = (() => {
+  try {
+    const ls = window.localStorage;
+    const probe = '__zs_probe__';
+    ls.setItem(probe, '1'); ls.removeItem(probe);
+    return ls;
+  } catch (e) {
+    const mem = new Map();
+    return {
+      getItem: k => (mem.has(k) ? mem.get(k) : null),
+      setItem: (k, v) => { mem.set(k, String(v)); },
+      removeItem: k => { mem.delete(k); }
+    };
+  }
+})();
+
+function fatal(msg) {
+  try {
+    let el = document.getElementById('fatal');
+    if (!el) { el = document.createElement('div'); el.id = 'fatal'; document.body.prepend(el); }
+    el.style.cssText = 'background:#b42318;color:#fff;padding:10px 14px;font:13px/1.6 system-ui;position:relative;z-index:999999';
+    el.textContent = '页面出错：' + msg + '（把这句发给我就能定位）';
+  } catch (e) {}
+}
+window.addEventListener('error', e => fatal(e.message || '脚本错误'));
+window.addEventListener('unhandledrejection', e => fatal((e.reason && e.reason.message) || '异步错误'));
+
+/* 用户粘进来的往往不是干净的网址，而是整段分享文案：
+   「【我可以报工伤吗 - 酱酱 | 小红书】😆 eGjV5ER9McVThMK 😆 https://www.xiaohongshu.com/discovery/item/xxx?xsec_token=…」
+   所以要先从文案里把链接捞出来，再把分享用的 token 参数去掉，否则同一篇文章会被当成多条。 */
+function pickUrl(text) {
+  const s = String(text || '');
+  const m = s.match(/https?:\/\/[^\s"'<>，。、；：）】\]]+/i);
+  if (m) return m[0].replace(/[.,;:!?)\]]+$/, '');
+  const m2 = s.match(/((?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s"'<>，。、；：）】\]]+)/i);
+  if (m2) return 'https://' + m2[1].replace(/[.,;:!?)\]]+$/, '');
+  return '';
+}
+
+function normalizeUrl(u) {
+  try {
+    const url = new URL(u);
+    const drop = /^(utm_|xsec_|share|spm|from|source|scene|sharer_|sharetime|clicktime|enterid|isappinstalled|appuid|apptime|author_share|wxshare|tt_from|timestamp|_t|_r)/i;
+    [...url.searchParams.keys()].forEach(k => { if (drop.test(k)) url.searchParams.delete(k); });
+    url.hash = '';
+    return url.toString().replace(/\/$/, '');
+  } catch (e) { return String(u || ''); }
+}
+
+const K = { cards: 'zs.cards.v1', events: 'zs.events.v1', doc: 'zs.doc.v1' };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+const LocalStore = {
+  mode: 'local',
+  async all() { try { return JSON.parse(S.getItem(K.cards) || '[]'); } catch { return []; } },
+  async save(list) { S.setItem(K.cards, JSON.stringify(list)); },
+  async add(card) { const l = await this.all(); l.unshift(card); await this.save(l); return card; },
+  async update(id, patch) { const l = await this.all(); const i = l.findIndex(c => c.id === id); if (i > -1) { l[i] = { ...l[i], ...patch }; await this.save(l); } },
+  async remove(id) { const l = await this.all(); await this.save(l.filter(c => c.id !== id)); },
+  async events() { try { return JSON.parse(S.getItem(K.events) || '[]'); } catch { return []; } },
+  async logEvent(e) { const l = await this.events(); l.push(e); if (l.length > 500) l.splice(0, l.length - 500); S.setItem(K.events, JSON.stringify(l)); },
+  async clear() { S.removeItem(K.cards); S.removeItem(K.events); },
+  async fetchUrl() { return { ok: false, reason: 'cors' }; }
+};
+
+const RemoteStore = {
+  mode: 'remote',
+  async all() { const r = await fetch('/api/cards'); return (await r.json()).cards || []; },
+  async add(card) { const r = await fetch('/api/cards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(card) }); return (await r.json()).card; },
+  async update(id, patch) { await fetch('/api/cards/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }); },
+  async remove(id) { await fetch('/api/cards/' + id, { method: 'DELETE' }); },
+  async events() { const r = await fetch('/api/events'); return (await r.json()).events || []; },
+  async logEvent(e) { fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) }); },
+  async clear() { await fetch('/api/clear', { method: 'POST' }); },
+  async fetchUrl(url) {
+    const r = await fetch('/api/fetch?url=' + encodeURIComponent(url));
+    return await r.json();
+  }
+};
+
+let store = LocalStore;
+
+/* ---------------- 文本处理 ---------------- */
+const { cleanText, structure, suggest, ngrams, docKeywords } = ZSCore;
+
+/* ---------------- UI ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let CARDS = [];
+let EVENTS = [];
+let currentFilter = null;
+let pending = null;   // 待保存的卡片
+const exposed = new Set();  // 本次页面会话已计入曝光的卡
+let citeMap = {};     // 文档内引用编号
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.hidden = true; }, 2200);
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function fmtTime(ts) { const d = new Date(ts); const p = n => String(n).padStart(2, '0'); return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+async function load() {
+  CARDS = await store.all();
+  EVENTS = await store.events();
+  $('#navCount').textContent = CARDS.length;
+  renderLib(); renderData();
+  $('#storeBadge').textContent = store.mode === 'remote' ? 'SQLite + API' : '本地浏览器';
+  $('#storeBadge').classList.toggle('remote', store.mode === 'remote');
+  $('#mdStore').textContent = store.mode === 'remote'
+    ? '当前：服务端 SQLite（zhishi.db），接口 /api/*，可跨设备。'
+    : '当前：浏览器 localStorage。数据不出这台设备，换浏览器会丢；启动 api 服务后自动切换。';
+}
+
+function switchView(v) {
+  $$('.navitem').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  if (v === 'lib') renderLib();
+  if (v === 'data') renderData();
+  if (v === 'write') { $('#docBody').focus(); runSuggest(); }
+}
+
+/* —— 剪藏 —— */
+
+/* 分享文案里其实自带标题：小红书是【标题 - 作者 | 小红书 …】，抖音是「看看【xx的作品】」。
+   抓不到正文的时候，这两样（标题 + 链接）已经够建一张能被唤起的卡了。 */
+function pickTitle(text) {
+  const s = String(text || '');
+  const m = s.match(/【([^】]{2,80})】/);
+  let t = m ? m[1] : s.split(/https?:/i)[0];
+  t = t.replace(/[【】]/g, '')
+       .split(/\s+[-–—|]\s+/)[0]
+       .replace(/\s*[-–—|]\s*(小红书|抖音|知乎|微博|B站|快手|哔哩哔哩).*$/i, '')
+       .replace(/[😆😂🤣✨💕🔥👍🎉\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+       .trim();
+  return t.slice(0, 40);
+}
+
+async function saveLinkOnly() {
+  const box = $('#clipUrl');
+  const raw = box.value.trim();
+  if (!raw) return toast('先贴链接，或者整段分享文案');
+  const url = normalizeUrl(pickUrl(raw));
+  if (!url) return toast('没从里面找到链接');
+  const dup = CARDS.find(c => c.url && normalizeUrl(c.url) === url);
+  if (dup) { toast('这条已经存过了：' + dup.title); return openDrawer(dup.id); }
+  let host = '';
+  try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
+  const guessed = $('#clipTitle').value.trim() || pickTitle(box.dataset.raw || raw) || host;
+  const tags = ngrams(guessed, 3).slice(0, 3).map(x => x.w);
+  const card = {
+    id: uid(), createdAt: Date.now(), kind: 'link',
+    title: guessed, url, site: host,
+    summary: '只存了链接，没抓正文。写作时按标题和标签认它，点开可回原文。',
+    points: [], evidence: [],
+    tags: tags.length ? tags : [host],
+    keywords: tags.length ? tags : [host]
+  };
+  await store.add(card);
+  await load();
+  toast('已存为链接卡片');
+  switchView('lib');
+}
+
+async function doFetch() {
+  const raw = $('#clipUrl').value.trim();
+  if (!raw) return toast('先贴链接，或者直接把正文粘到下面');
+  const url = pickUrl(raw);
+  $('#clipUrl').dataset.raw = raw;
+  if (!url) {
+    toast('没从这段文字里找到链接，直接把正文粘到下面就行');
+    $('#clipRaw').focus(); return;
+  }
+  const norm = normalizeUrl(url);
+  if ($('#clipUrl').value !== url) $('#clipUrl').value = url;  // 回填干净链接，让人看见识别结果
+  const dup = CARDS.find(c => c.url && normalizeUrl(c.url) === norm);
+  if (dup) { toast('这条已经存过了：' + dup.title); return openDrawer(dup.id); }
+  if (store.mode !== 'remote') {
+    toast('已识别链接。在线版抓不到跨域网页，把正文粘到下面一样能用');
+    $('#clipRaw').focus(); return;
+  }
+  toast('抓取中…');
+  const r = await store.fetchUrl(norm);
+  if (!r.ok) { toast(r.reason || '抓不到正文，把正文粘进来吧'); $('#clipRaw').focus(); return; }
+  $('#clipRaw').value = r.text || '';
+  $('#clipTitle').value = r.title || '';
+  toast(`抓到 ${(r.text || '').length} 字，点「结构化」`);
+}
+
+function doExtract() {
+  const raw = $('#clipRaw').value.trim();
+  if (raw.length < 40) return toast('正文太短，至少 40 字');
+  const url = normalizeUrl(pickUrl($('#clipUrl').value));
+  const built = structure(raw, $('#clipTitle').value.trim(), url);
+  if (!built) return toast('没切出句子，检查一下内容');
+  pending = { ...built, id: uid(), createdAt: Date.now(), site: url ? new URL(url).hostname.replace(/^www\./, '') : '手动粘贴' };
+  $('#reviewPanel').hidden = false;
+  $('#reviewMeta').textContent = `${built.sentenceCount} 句 → 观点 ${built.points.length} · 论据 ${built.evidence.length}`;
+  $('#revSummary').value = built.summary;
+  renderEditable('#revPoints', built.points);
+  renderEditable('#revEvidence', built.evidence);
+  renderTagEditor(built.tags);
+  if ($('#reviewPanel').scrollIntoView) $('#reviewPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderEditable(sel, list) {
+  const box = $(sel); box.innerHTML = '';
+  list.forEach(txt => {
+    const li = document.createElement('li');
+    const inp = document.createElement('input');
+    inp.value = txt;
+    const del = document.createElement('button'); del.textContent = '×';
+    del.onclick = () => li.remove();
+    li.append(inp, del); box.append(li);
+  });
+  const add = document.createElement('button');
+  add.className = 'ghost'; add.style.marginTop = '4px'; add.textContent = '+ 加一条';
+  add.onclick = () => {
+    const li = document.createElement('li');
+    const inp = document.createElement('input'); inp.placeholder = '手写一条';
+    const del = document.createElement('button'); del.textContent = '×'; del.onclick = () => li.remove();
+    li.append(inp, del); box.append(li);
+  };
+  box.append(add);
+}
+
+let editingTags = [];
+function renderTagEditor(tags) {
+  editingTags = [...tags];
+  const box = $('#revTags');
+  const draw = () => {
+    box.innerHTML = '';
+    editingTags.forEach((t, i) => {
+      const s = document.createElement('span'); s.className = 'tag';
+      s.textContent = t + ' ×'; s.style.cursor = 'pointer';
+      s.onclick = () => { editingTags.splice(i, 1); draw(); };
+      box.append(s);
+    });
+    const inp = document.createElement('input'); inp.placeholder = '+ 标签';
+    inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) { editingTags.push(inp.value.trim()); inp.value = ''; draw(); } };
+    box.append(inp);
+  };
+  draw();
+}
+
+async function saveCard() {
+  if (!pending) return;
+  const points = [...$('#revPoints').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+  const evidence = [...$('#revEvidence').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+  const card = {
+    ...pending,
+    summary: $('#revSummary').value.trim(),
+    points, evidence,
+    tags: editingTags.slice(0, 8),
+    keywords: [...new Set([...(pending.keywords || []), ...editingTags])]
+  };
+  await store.add(card);
+  pending = null;
+  $('#reviewPanel').hidden = true;
+  $('#clipRaw').value = ''; $('#clipTitle').value = ''; $('#clipUrl').value = '';
+  await load();
+  toast('已存进知识库');
+  switchView('lib');
+}
+
+/* —— 知识库 —— */
+function renderLib() {
+  const q = $('#globalSearch').value.trim().toLowerCase();
+  const cloud = $('#tagCloud'); cloud.innerHTML = '';
+  const tagCount = new Map();
+  CARDS.forEach(c => (c.tags || []).forEach(t => tagCount.set(t, (tagCount.get(t) || 0) + 1)));
+  [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14).forEach(([t, n]) => {
+    const el = document.createElement('span');
+    el.className = 'tag plain' + (currentFilter === t ? ' on' : '');
+    el.textContent = `${t} ${n}`;
+    el.onclick = () => { currentFilter = currentFilter === t ? null : t; renderLib(); };
+    cloud.append(el);
+  });
+
+  let list = CARDS;
+  if (currentFilter) list = list.filter(c => (c.tags || []).includes(currentFilter));
+  if (q) list = list.filter(c => [c.title, c.summary, ...(c.tags || []), ...(c.points || []), ...(c.evidence || [])].join(' ').toLowerCase().includes(q));
+
+  const box = $('#cardList'); box.innerHTML = '';
+  $('#libEmpty').hidden = list.length > 0;
+  list.forEach(c => {
+    const el = document.createElement('div'); el.className = 'card';
+    el.innerHTML = `<b>${esc(c.title)}</b><p>${esc(c.summary)}</p>
+      <div class="cf">${c.kind === 'link' ? '<span class="kindtag">仅链接</span>' : ''}${(c.tags || []).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="src">${esc(c.site || '')} · ${c.points ? c.points.length : 0} 观点 / ${c.evidence ? c.evidence.length : 0} 论据 · ${fmtTime(c.createdAt)}</div>`;
+    el.onclick = () => openDrawer(c.id);
+    box.append(el);
+  });
+}
+
+let drawerTags = [];
+
+function renderDrawerTags() {
+  const box = $('#drTags');
+  box.innerHTML = '';
+  drawerTags.forEach((t, i) => {
+    const sp = document.createElement('span');
+    sp.className = 'tag'; sp.textContent = t + ' ×'; sp.style.cursor = 'pointer';
+    sp.onclick = () => { drawerTags.splice(i, 1); renderDrawerTags(); };
+    box.append(sp);
+  });
+  const inp = document.createElement('input');
+  inp.placeholder = '+ 标签';
+  inp.onkeydown = e => {
+    if (e.key === 'Enter' && inp.value.trim()) { drawerTags.push(inp.value.trim()); inp.value = ''; renderDrawerTags(); }
+  };
+  box.append(inp);
+}
+
+function openDrawer(id) {
+  const c = CARDS.find(x => x.id === id); if (!c) return;
+  $('#drTitle').value = c.title;
+  $('#drSource').textContent = [c.site, c.url, c.createdAt ? fmtTime(c.createdAt) : ''].filter(Boolean).join(' · ');
+  drawerTags = [...(c.tags || [])];
+  renderDrawerTags();
+  const openA = $('#drOpen');
+  if (c.url) { openA.href = c.url; openA.hidden = false; } else { openA.hidden = true; }
+  $('#drSummary').textContent = c.summary || '（无摘要）';
+  $('#drPoints').innerHTML = (c.points || []).map(t => `<li>${esc(t)}</li>`).join('') || '<li class="meta">无</li>';
+  $('#drEvidence').innerHTML = (c.evidence || []).map(t => `<li>${esc(t)}</li>`).join('') || '<li class="meta">无</li>';
+  const rel = CARDS.filter(x => x.id !== c.id).map(x => {
+    const hay = (x.tags || []).join(' ');
+    const common = (c.tags || []).filter(t => hay.includes(t));
+    return { x, common };
+  }).filter(o => o.common.length).slice(0, 3);
+  $('#drRelated').innerHTML = rel.length
+    ? rel.map(o => `<div>${esc(o.x.title)}<br><span class="meta">共同标签：${esc(o.common.join('、'))}</span></div>`).join('')
+    : '<span class="meta">暂无共同标签的卡片</span>';
+  $('#drSave').onclick = async () => {
+    const t = $('#drTitle').value.trim();
+    if (!t) { toast('标题不能空'); return; }
+    await store.update(id, {
+      title: t,
+      tags: drawerTags.slice(0, 8),
+      keywords: [...new Set([...(c.keywords || []), ...drawerTags])]
+    });
+    await load();
+    toast('已保存');
+  };
+  $('#drDelete').onclick = async () => {
+    if (!confirm('删除后不能恢复，确定？')) return;
+    await store.remove(id); await load(); $('#drawer').hidden = true; toast('已删除');
+  };
+  $('#drawer').hidden = false;
+}
+
+/* —— 写作唤起 —— */
+let sugTimer = null;
+function runSuggest() {
+  clearTimeout(sugTimer);
+  sugTimer = setTimeout(async () => {
+    const text = $('#docBody').value;
+    $('#wordCount').textContent = (text.replace(/\s/g, '').length) + ' 字';
+    const { keys, hits } = suggest(text, CARDS);
+    $('#writingKeys').innerHTML = keys.map(k => `<span>${esc(k)}</span>`).join('') || '';
+    const box = $('#sugList');
+    if (!hits.length) {
+      box.innerHTML = '<p class="hint">' + (keys.length ? '识别到主题词，但库里没有足够相关的卡——不推，避免打扰。' : '还没识别到主题词。多写两句。') + '</p>';
+      updateSugStat(); return;
+    }
+    box.innerHTML = '';
+    hits.forEach(h => {
+      const c = h.card;
+      if (!exposed.has(c.id + '|' + h.words.join(''))) {
+        exposed.add(c.id + '|' + h.words.join(''));
+        store.logEvent({ t: 'expose', cardId: c.id, at: Date.now(), words: h.words });
+      }
+      const el = document.createElement('div'); el.className = 'sug';
+      el.innerHTML = `<div class="why">你正在写「${esc(h.words.join('、'))}」，这张卡里有</div>
+        <b>${esc(c.title)}</b>
+        <p>${esc((c.points && c.points[0]) || c.summary || '')}</p>
+        <div class="acts"><button class="primary">插入引用</button><button class="ghost">不相关</button></div>`;
+      el.querySelector('.primary').onclick = () => insertCitation(c, h.words);
+      el.querySelector('.ghost').onclick = () => {
+        store.logEvent({ t: 'dismiss', cardId: c.id, at: Date.now(), words: h.words });
+        el.remove(); updateSugStat();
+      };
+      box.append(el);
+    });
+    updateSugStat();
+  }, 420);
+}
+
+function insertCitation(card, words) {
+  const ta = $('#docBody');
+  let n = citeMap[card.id];
+  if (!n) { n = Object.keys(citeMap).length + 1; citeMap[card.id] = n; }
+  const body = ta.value;
+  const splitter = '\n\n参考文献\n';
+  const idx = body.indexOf(splitter);
+  const main = idx > -1 ? body.slice(0, idx) : body;
+  const refs = idx > -1 ? body.slice(idx + splitter.length) : '';
+  const pos = ta.selectionStart <= main.length ? ta.selectionStart : main.length;
+  const marker = `[${n}]`;
+  const newMain = main.slice(0, pos) + marker + main.slice(pos);
+  const refLine = `${n}. ${card.title}${card.site ? '（' + card.site + '）' : ''}`;
+  const refLines = refs.split('\n').filter(Boolean);
+  if (!refLines.includes(refLine)) refLines.push(refLine);
+  ta.value = newMain + splitter + refLines.sort((a, b) => parseInt(a) - parseInt(b)).join('\n');
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = pos + marker.length;
+  store.logEvent({ t: 'insert', cardId: card.id, at: Date.now(), words });
+  updateSugStat();
+  toast('已插入 ' + marker + '，文末自动生成参考文献');
+}
+
+function updateSugStat() {
+  const today = EVENTS.filter(e => Date.now() - e.at < 86400000);
+  const ex = today.filter(e => e.t === 'expose').length;
+  const ins = today.filter(e => e.t === 'insert').length;
+  $('#sugStat').textContent = `近 24 小时唤起 ${ex} 次 · 采纳 ${ins} 次`;
+}
+
+function exportMd() {
+  const title = $('#docTitle').value.trim() || '未命名';
+  const body = $('#docBody').value;
+  const blob = new Blob([`# ${title}\n\n${body}\n`], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = title.replace(/[\\/:*?"<>|]/g, '_') + '.md';
+  a.click();
+  toast('已导出 Markdown');
+}
+
+/* —— 数据 —— */
+async function renderData() {
+  EVENTS = await store.events();
+  const cards = CARDS.length;
+  const ex = EVENTS.filter(e => e.t === 'expose').length;
+  const ins = EVENTS.filter(e => e.t === 'insert').length;
+  const dis = EVENTS.filter(e => e.t === 'dismiss').length;
+  const cover = cards ? Math.round(CARDS.filter(c => (c.tags || []).length >= 3).length / cards * 100) : 0;
+  const adopt = ex ? Math.round(ins / ex * 100) : 0;
+  const kpis = [
+    ['知识存量', cards, '张卡片'],
+    ['唤起次数', ex, '自动推送，不含手动检索'],
+    ['采纳次数', ins, '点了「插入引用」'],
+    ['采纳率', adopt + '%', '判断标准：过低=没用，过高=打扰'],
+    ['被判定不相关', dis, '用户主动点了「不相关」'],
+    ['标签完整度', cover + '%', '≥3 个标签的卡占比']
+  ];
+  $('#kpis').innerHTML = kpis.map(([k, v, s]) => `<div class="kpi"><span>${k}</span><b>${v}</b><small>${s}</small></div>`).join('');
+  const tb = $('#eventTable').querySelector('tbody');
+  const list = [...EVENTS].reverse().slice(0, 60);
+  $('#dataEmpty').hidden = list.length > 0;
+  tb.innerHTML = list.map(e => {
+    const c = CARDS.find(x => x.id === e.cardId);
+    const label = { expose: '唤起', insert: '采纳', dismiss: '不相关' }[e.t] || e.t;
+    const cls = e.t === 'insert' ? 'ins' : (e.t === 'dismiss' ? 'dis' : '');
+    return `<tr><td>${fmtTime(e.at)}</td><td><span class="pill ${cls}">${label}</span></td><td>${esc(c ? c.title : '（已删除）')}</td></tr>`;
+  }).join('');
+}
+
+/* —— 示例数据 —— */
+const SEED = [
+  {
+    title: '用户不会主动想起一个知识库',
+    summary: '深访里最关键的一句不是数据，是一个人的原话：我不是找不到，我是压根想不起来我存过这个东西。这说明瓶颈不在检索，在唤起。',
+    points: ['用户不是找不到，是想不起来自己存过——问题在唤起，不在检索。', '主动检索这条主线假设了用户会主动来用，而这个假设在深访里是断的。'],
+    evidence: ['深访 6 人，6 个人里 5 个描述过“需要时想不起存过”的场景。'],
+    tags: ['唤起', '用户研究', '深访', '检索'],
+    keywords: ['唤起', '想不起来', '深访', '检索'],
+    site: '课程深访记录', url: ''
+  },
+  {
+    title: '收藏即完成的错觉',
+    summary: '60 份问卷里 87% 收藏过学习资料，其中 60% 收藏后几乎不看。收藏这个动作本身给了“我学过了”的心理回报，于是内容再也不被打开。',
+    points: ['收藏给人的回报是“已经处理过”的错觉，这是产品要打的靶子。', '如果激励点不变，任何降低收藏门槛的优化都会加重囤积。'],
+    evidence: ['87% 收藏过学习资料，其中 60% 收藏后几乎不看或很少回看。', '53% 需要旧资料时找不到，直接重新搜一遍。'],
+    tags: ['数字仓鼠症', '问卷', '行为数据'],
+    keywords: ['数字仓鼠症', '问卷', '收藏', '不看'],
+    site: '课程问卷（60 份）', url: ''
+  },
+  {
+    title: '整理是一次性成本，唤起才有复利',
+    summary: '整理知识库的收益是延后的，用户在做整理的那一刻感受不到回报，所以整理永远排在最后。写作时被唤起，是把收益挪到当下。',
+    points: ['整理的价值发生在未来，唤起的价值发生在当下——这是两者留存差异的根源。', '产品不该要求用户先整理，应该在用户产出时替他调用存量。'],
+    evidence: ['47% 认为手动分类太耗时，于是干脆不整理。'],
+    tags: ['整理成本', '产品判断', '唤起'],
+    keywords: ['整理', '成本', '唤起', '复利'],
+    site: '竞品与机制分析', url: ''
+  }
+];
+
+async function seed(quiet) {
+  for (const s of SEED) {
+    await store.add({ ...s, id: uid(), createdAt: Date.now() - Math.floor(Math.random() * 8) * 3600000 });
+  }
+  await load();
+  if (!quiet) toast('已导入 ' + SEED.length + ' 张示例卡');
+}
+
+async function exportJson() {
+  const data = { exportedAt: new Date().toISOString(), cards: CARDS, events: EVENTS };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'zhishi-backup.json'; a.click();
+  toast('已导出 JSON');
+}
+
+/* ---------------- 绑定 ---------------- */
+function bind() {
+  $$('.navitem').forEach(b => b.onclick = () => switchView(b.dataset.view));
+  $('#btnFetch').onclick = doFetch;
+  $('#btnExtract').onclick = doExtract;
+  $('#btnQuickSave').onclick = saveLinkOnly;
+  $('#btnSaveCard').onclick = saveCard;
+  $('#btnDiscard').onclick = () => { pending = null; $('#reviewPanel').hidden = true; toast('已丢弃'); };
+  $('#globalSearch').oninput = () => { if (!$('#view-lib').classList.contains('active')) switchView('lib'); renderLib(); };
+  $('#docBody').oninput = runSuggest;
+  $('#docTitle').oninput = () => { S.setItem(K.doc, JSON.stringify({ title: $('#docTitle').value, body: $('#docBody').value })); };
+  $('#btnExportMd').onclick = exportMd;
+  $('#drClose').onclick = () => { $('#drawer').hidden = true; };
+  $('#drawer').onclick = e => { if (e.target.id === 'drawer') $('#drawer').hidden = true; };
+  $('#btnSettings').onclick = () => { $('#modal').hidden = false; };
+  $('#mdClose').onclick = () => { $('#modal').hidden = true; };
+  $('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').hidden = true; };
+  $('#btnSeed').onclick = seed;
+  $('#btnSeedEmpty').onclick = () => seed();
+  $('#guideClose').onclick = () => { $('#guide').hidden = true; S.setItem('zs.guide', '1'); };
+  if (!S.getItem('zs.guide')) $('#guide').hidden = false;
+  $('#btnImport').onclick = () => $('#fileImport').click();
+  $('#fileImport').onchange = async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const list = Array.isArray(data) ? data : (data.cards || []);
+      let added = 0;
+      for (const c of list) {
+        if (!c || !c.title) continue;
+        const dup = CARDS.find(x => c.url && x.url && normalizeUrl(x.url) === normalizeUrl(c.url));
+        if (dup) continue;
+        await store.add({ ...c, id: uid(), createdAt: c.createdAt || Date.now() });
+        added++;
+      }
+      await load();
+      toast(`导入 ${added} 张卡${added < list.length ? '，跳过重复 ' + (list.length - added) + ' 张' : ''}`);
+    } catch (err) {
+      toast('这个文件读不了，需要之前导出的 JSON');
+    }
+    e.target.value = '';
+  };
+  $('#btnExportJson').onclick = exportJson;
+  $('#btnClear').onclick = async () => {
+    if (!confirm('清空所有卡片与埋点数据？')) return;
+    await store.clear(); await load(); $('#modal').hidden = true; toast('已清空');
+  };
+  $('#mdApi').textContent = `GET    /api/cards            列表
+POST   /api/cards            新建
+PATCH  /api/cards/:id        改标题/标签/摘要
+DELETE /api/cards/:id        删除
+GET    /api/fetch?url=       抓取并清洗网页正文
+POST   /api/events           埋点
+GET    /api/metrics          指标汇总
+GET    /api/export           全量导出`;
+  // 恢复草稿
+  try {
+    const d = JSON.parse(S.getItem(K.doc) || 'null');
+    if (d) { $('#docTitle').value = d.title || ''; $('#docBody').value = d.body || ''; }
+  } catch {}
+}
+
+(async function init() {
+  try {
+    const r = await fetch('/api/ping', { cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); if (j && j.ok) store = RemoteStore; }
+  } catch {}
+  bind();
+  await load();
+  if (store.mode === 'local') {
+    const b = $('#btnFetch');
+    if (b) b.textContent = '抓取（需服务端）';
+    const h = $('#clipHint');
+    if (h) h.textContent = '在线试用版跑在浏览器里，受跨域限制抓不到别的网站正文，请把正文粘贴到下方；本地启动服务端后可直接贴链接抓取。';
+  }
+  // 第一次打开、库里还是空的：放三张示例卡，让人能立刻试通「写一句 → 被唤起」
+  if (!CARDS.length && !S.getItem('zs.welcomed')) {
+    S.setItem('zs.welcomed', '1');
+    await seed(true);
+    setTimeout(() => toast('已放入 3 张示例卡，可在设置里清空'), 400);
+  }
+  $('#wordCount').textContent = ($('#docBody').value.replace(/\s/g, '').length) + ' 字';
+  runSuggest();
+})().catch(e => fatal((e && e.message) || '初始化失败'));
+})();
+
+</script>
+</body>
+</html>
